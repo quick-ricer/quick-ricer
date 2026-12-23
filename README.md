@@ -18,7 +18,7 @@ It only runs Quickshell configs. Waybar, eww, AGS and other bars are out of scop
 
 Try it at [quick-ricer.vercel.app](https://quick-ricer.vercel.app).
 
-A VS Code extension, an MCP server for AI agents and a widget library live in repositories of their own, which aren't public yet.
+There is also a [VS Code extension](https://github.com/quick-ricer/vscode), an [MCP server](https://github.com/quick-ricer/mcp) for AI agents and a [widget library](https://github.com/quick-ricer/library).
 
 [Architecture](docs/architecture.md)
 
