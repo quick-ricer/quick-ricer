@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "pocket-pill",
+  "name": "Pocket pill",
+  "version": "0.1.0",
+  "description": "A small clock at the edge of the screen that opens into date, music and levels.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "PocketPill.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell",
+    "Quickshell.Services.Mpris",
+    "Quickshell.Services.Pipewire",
+    "Quickshell.Services.UPower"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "clock",
+    "music",
+    "pill"
+  ],
+  "palette": [
+    "#121314",
+    "#F1F0EC",
+    "#F0C24F"
+  ]
+}

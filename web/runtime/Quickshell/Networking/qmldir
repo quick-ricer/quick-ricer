@@ -1,0 +1,7 @@
+module Quickshell.Networking
+singleton Networking 1.0 Networking.qml
+NetworkDevice 1.0 NetworkDevice.qml
+WifiDevice 1.0 WifiDevice.qml
+WifiNetwork 1.0 WifiNetwork.qml
+DeviceType 1.0 DeviceType.qml
+ConnectionState 1.0 ConnectionState.qml

@@ -1,6 +1,10 @@
-# Architecture
+# quick-ricer architecture
 
 This is a proposal. Nothing here has been built or tested in this repo yet.
+
+## Scope
+
+quick-ricer runs Quickshell configs and nothing else. A compositor is still needed underneath, because Quickshell draws its bars and panels as Wayland surfaces. Many configs also use the `Quickshell.Hyprland` module, so those need Hyprland itself.
 
 ## Shape
 
@@ -8,7 +12,7 @@ One engine, two front ends.
 
 | Part | Job | Proposed choice |
 | --- | --- | --- |
-| Engine | Starts the sandbox, compositor, fake services and Quickshell | Rust library plus a `ricer` command |
+| Engine | Starts the sandbox, compositor, fake services and Quickshell | Rust library plus a `quick-ricer` command |
 | Preview | Sends the sandbox's screen to the UI and input back | One stream, used by both apps |
 | UI | Preview, fake hardware panel, activity log, editor | One web front end with CodeMirror |
 | Linux app | Runs the engine locally | Tauri window around that front end |
@@ -19,7 +23,7 @@ Both apps use the streamed preview so that there is only one preview path to bui
 ## Inside a sandbox
 
 1. **Isolation.** Locally, `bubblewrap` with its own process, network and user namespaces, a temporary home folder, and the rice mounted read-only.
-2. **Compositor.** labwc runs headless. Quickshell runs in it directly, or Hyprland runs nested inside it for rices that need Hyprland.
+2. **Compositor.** labwc runs headless. Quickshell runs in it directly, or Hyprland runs nested inside it for configs that use `Quickshell.Hyprland`.
 3. **Fake services.** Private D-Bus session and system buses carry mock UPower, NetworkManager, BlueZ and media player services. `python-dbusmock` is a starting point. Audio uses a private PipeWire with a null sink.
 4. **Commands.** Stand-ins are mounted over `systemctl`, `nmcli`, `wpctl`, `hyprctl` and similar. Each one logs the call, then fakes it or refuses it. Mounting over the real path matters, because a changed `PATH` misses absolute paths.
 5. **Preview.** `wayvnc` with noVNC for the first version. Move to WebRTC or WebCodecs if it feels slow.
@@ -40,7 +44,7 @@ This is the biggest risk for the web app.
 
 A rice can run any command. A plain container is not a strong enough boundary for a public service, so the web app needs a microVM or gVisor per session, no outbound network by default, and limits on time, memory and processor use.
 
-This pulls against risk 1, because microVMs usually have no graphics card. **Proposed answer:** the first web version renders in software and supports Quickshell on labwc only. Hyprland rices run in the Linux app until the patched route is proven.
+This pulls against risk 1, because microVMs usually have no graphics card. **Proposed answer:** the first web version renders in software and supports Quickshell on labwc only. Configs that need Hyprland run in the Linux app until the patched route is proven.
 
 ### 3. Dependencies
 
@@ -50,7 +54,7 @@ Real rices expect fonts, icon themes, matugen and custom plugins. Start with one
 
 1. **Spike.** A script runs one widget in bubblewrap and labwc, viewed through noVNC. Measure input delay and software rendering speed.
 2. **Fakes.** Battery, volume, network and notifications, controlled from the command line.
-3. **Hyprland.** Nest it in labwc on a machine with a GPU. Try five public rices and record what breaks.
+3. **Hyprland.** Nest it in labwc on a machine with a GPU. Try five public Quickshell configs and record what breaks.
 4. **Linux app.** Wrap the front end around milestones 1 to 3.
 5. **Web app.** Add the editor and per-session microVMs, on labwc only.
 
