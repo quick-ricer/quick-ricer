@@ -1,26 +1,20 @@
 # quick-ricer
 
-Try a Quickshell widget or a full Quickshell rice without installing it.
+Design and preview [Quickshell](https://quickshell.org) widgets and full rices without installing them.
 
-quick-ricer runs a rice inside a sandboxed desktop. The rice gets a fake battery, fake speakers, a fake network and an empty home folder, and you change those values to see how it reacts. Anything that would touch your real machine is blocked or faked, and logged.
+**Try it at [quick-ricer.vercel.app](https://quick-ricer.vercel.app).**
 
-There are two ways to use it:
+It is a code editor next to a live preview. Real QML runs in the browser, with stand-ins for Quickshell's modules, so you can change the battery, volume, music, network and notifications and see how a widget reacts. Commands that a config tries to run are listed and never run. There is a library of 18 widgets to start from.
 
-- **Linux app:** open a folder or a git address and run it locally.
-- **Web app:** the same preview next to a code editor, with nothing to install.
+The code is in [web](web), which also explains how it works and what the preview can't do.
 
 It only runs Quickshell configs. Waybar, eww, AGS and other bars are out of scope.
 
-## Status
+## Also
 
-- **Web app:** works. Real QML runs in the browser with stand-ins for Quickshell's modules. See [web](web)
-- **Linux app:** the engine works from the command line. It runs a rice in real Quickshell, in a sandbox, and shows it live in a browser tab. The battery, sound, network, music, tray and notifications in there are pretend, and you change them in a panel. An app window is next. See [engine](engine)
-
-Try it at [quick-ricer.vercel.app](https://quick-ricer.vercel.app).
-
-There is also a [VS Code extension](https://github.com/quick-ricer/vscode), an [MCP server](https://github.com/quick-ricer/mcp) for AI agents and a [widget library](https://github.com/quick-ricer/library).
-
-[Architecture](docs/architecture.md)
+- [VS Code extension](https://github.com/quick-ricer/vscode): the same preview beside your own files
+- [MCP server](https://github.com/quick-ricer/mcp): lets AI agents design, preview and test widgets
+- [Widget library](https://github.com/quick-ricer/library): the widgets, to copy into your config
 
 ## License
 
