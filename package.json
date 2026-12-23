@@ -1,15 +1,19 @@
 {
   "name": "quick-ricer",
-  "displayName": "quick-ricer",
-  "description": "Live preview for Quickshell widgets and shells, beside your QML.",
-  "version": "0.1.1",
+  "displayName": "quick-ricer: Quickshell preview",
+  "description": "Live preview for Quickshell (QML) widgets and shells, beside your code. No Quickshell, Hyprland or Linux needed.",
+  "version": "0.1.2",
   "publisher": "shrey715",
   "license": "GPL-3.0-only",
-  "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/quick-ricer/vscode"
+    "url": "https://github.com/quick-ricer/vscode.git"
   },
+  "bugs": {
+    "url": "https://github.com/quick-ricer/vscode/issues"
+  },
+  "homepage": "https://quick-ricer.vercel.app",
+  "pricing": "Free",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -21,11 +25,20 @@
   "keywords": [
     "quickshell",
     "qml",
+    "preview",
     "hyprland",
     "ricing",
-    "preview"
+    "rice",
+    "linux",
+    "desktop",
+    "widgets",
+    "qt"
   ],
   "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1b2024",
+    "theme": "dark"
+  },
   "main": "./dist/extension.js",
   "activationEvents": [
     "onWebviewPanel:quickRicer.preview"
@@ -142,7 +155,12 @@
         "scopeName": "source.qml",
         "path": "./syntaxes/qml.tmLanguage.json"
       }
-    ]
+    ],
+    "configurationDefaults": {
+      "workbench.editor.autoLockGroups": {
+        "mainThreadWebview-quickRicer.preview": true
+      }
+    }
   },
   "scripts": {
     "check": "tsc --noEmit",

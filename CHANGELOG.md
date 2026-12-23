@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Opening a file no longer hides the preview: its side of the window is locked, as it is for Markdown previews
+- Clearer sliders in the hardware panel
+
 ## 0.1.1
 
 - Zoom menu: type a value, or fit the width, the height or both. Ctrl and the wheel zoom too

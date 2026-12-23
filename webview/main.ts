@@ -116,7 +116,7 @@ const GROUPS: { title: string; on?: Key; fields: Field[] }[] = [
   { title: 'Speakers', on: 'hasSpeakers', fields: [['range', 'volume', 'Volume'], ['toggle', 'muted', 'Muted']] },
   { title: 'Music', on: 'hasPlayer', fields: [['toggle', 'playing', 'Playing'], ['text', 'title', 'Title'], ['text', 'artist', 'Artist']] },
   { title: 'Notifications', fields: [['text', 'notifyTitle', 'Heading'], ['text', 'notifyBody', 'Text'], ['toggle', 'notifyUrgent', 'Urgent']] },
-  { title: 'Network', fields: [['toggle', 'wifi', 'Wi-Fi'], ['text', 'wifiName', 'Connected to'], ['toggle', 'bluetooth', 'Bluetooth']] },
+  { title: 'Network', fields: [['toggle', 'wifi', 'Wi-Fi'], ['text', 'wifiName', 'Name'], ['toggle', 'bluetooth', 'Bluetooth']] },
   { title: 'System', fields: [['range', 'cpu', 'Processor'], ['range', 'memory', 'Memory'], ['toggle', 'trayIcons', 'Tray icons']] },
 ]
 const refreshers = new Map<Key, () => void>()
@@ -143,7 +143,10 @@ function control([kind, key, text]: Field) {
   refreshers.set(key, () => {
     if (kind === 'toggle') input.checked = kept.hardware[key]
     else if (input.value !== String(kept.hardware[key])) input.value = kept.hardware[key]
-    if (amount) amount.textContent = `${kept.hardware[key]}%`
+    if (amount) {
+      amount.textContent = `${kept.hardware[key]}%`
+      input.style.setProperty('--v', `${kept.hardware[key]}%`)
+    }
   })
   return h('label', { className: kind }, h('span', {}, text), input, amount)
 }
