@@ -1,0 +1,35 @@
+{
+  "scopeName": "source.qml",
+  "name": "QML",
+  "patterns": [{ "include": "#all" }],
+  "repository": {
+    "all": {
+      "patterns": [
+        { "name": "comment.line.double-slash.qml", "match": "//.*$" },
+        { "name": "comment.block.qml", "begin": "/\\*", "end": "\\*/" },
+        { "match": "^\\s*(pragma)\\s+(\\w+)", "captures": { "1": { "name": "keyword.control.pragma.qml" }, "2": { "name": "constant.language.qml" } } },
+        { "match": "^\\s*(import)\\s+(\"[^\"]*\"|[\\w.]+)(?:\\s+([\\d.]+))?(?:\\s+(as)\\s+(\\w+))?", "captures": { "1": { "name": "keyword.control.import.qml" }, "2": { "name": "entity.name.namespace.qml" }, "3": { "name": "constant.numeric.qml" }, "4": { "name": "keyword.control.as.qml" }, "5": { "name": "entity.name.namespace.qml" } } },
+        { "match": "\\b(component)\\s+([A-Z]\\w*)\\s*(:)", "captures": { "1": { "name": "storage.type.qml" }, "2": { "name": "entity.name.type.qml" } } },
+        { "match": "\\b((?:(?:default|required|readonly)\\s+)*property)\\s+([\\w.]+(?:<[\\w.]+>)?)\\s+(\\w+)", "captures": { "1": { "name": "storage.modifier.qml" }, "2": { "name": "support.type.qml" }, "3": { "name": "variable.other.property.qml" } } },
+        { "match": "\\b(signal)\\s+(\\w+)", "captures": { "1": { "name": "storage.type.qml" }, "2": { "name": "entity.name.function.qml" } } },
+        { "match": "\\b(function)\\s+(\\w+)", "captures": { "1": { "name": "storage.type.function.qml" }, "2": { "name": "entity.name.function.qml" } } },
+        { "match": "\\b(id)\\s*(:)\\s*(\\w+)", "captures": { "1": { "name": "keyword.other.id.qml" }, "3": { "name": "variable.other.constant.qml" } } },
+        { "match": "\\b(on[A-Z]\\w*)\\s*(?=:)", "captures": { "1": { "name": "entity.name.function.handler.qml" } } },
+        { "match": "([A-Z][\\w.]*)(?=(?:\\s+on\\s+[\\w.]+)?\\s*\\{)", "captures": { "1": { "name": "entity.name.type.class.qml" } } },
+        { "match": "^\\s*([a-z][\\w.]*)\\s*(?=:(?!:))", "captures": { "1": { "name": "variable.other.property.qml" } } },
+        { "match": "(?<=[{;]\\s?)([a-z][\\w.]*)\\s*(?=:(?!:))", "captures": { "1": { "name": "variable.other.property.qml" } } },
+        { "name": "string.quoted.double.qml", "begin": "\"", "end": "\"|$", "patterns": [{ "name": "constant.character.escape.qml", "match": "\\\\." }] },
+        { "name": "string.quoted.single.qml", "begin": "'", "end": "'|$", "patterns": [{ "name": "constant.character.escape.qml", "match": "\\\\." }] },
+        { "name": "string.template.qml", "begin": "`", "end": "`", "patterns": [{ "name": "constant.character.escape.qml", "match": "\\\\." }, { "name": "meta.embedded.qml", "begin": "\\$\\{", "end": "\\}", "patterns": [{ "include": "#all" }] }] },
+        { "name": "constant.numeric.qml", "match": "\\b(0x[\\da-fA-F]+|\\d+(\\.\\d+)?([eE][+-]?\\d+)?)\\b" },
+        { "name": "constant.language.qml", "match": "\\b(true|false|null|undefined)\\b" },
+        { "name": "variable.language.qml", "match": "\\b(this|parent|root)\\b" },
+        { "name": "keyword.control.qml", "match": "\\b(if|else|for|while|do|switch|case|break|continue|return|try|catch|finally|throw|of|in|new|typeof|instanceof|delete|await|async)\\b" },
+        { "name": "storage.type.qml", "match": "\\b(let|const|var|enum)\\b" },
+        { "match": "(\\w+)(?=\\s*\\()", "captures": { "1": { "name": "entity.name.function.call.qml" } } },
+        { "name": "support.class.qml", "match": "\\b[A-Z]\\w*\\b" },
+        { "name": "keyword.operator.qml", "match": "=>|\\?\\?|\\?\\.|[-+*/%=<>!&|?]+" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "name": "quick-ricer",
+  "displayName": "quick-ricer",
+  "description": "Live preview for Quickshell widgets and shells, beside your QML.",
+  "version": "0.1.0",
+  "publisher": "shrey715",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/quick-ricer/vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "quickshell",
+    "qml",
+    "hyprland",
+    "ricing",
+    "preview"
+  ],
+  "icon": "media/icon.png",
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onWebviewPanel:quickRicer.preview"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "qml",
+        "aliases": [
+          "QML"
+        ],
+        "extensions": [
+          ".qml"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "quickRicer.preview",
+        "title": "Open preview",
+        "category": "quick-ricer",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "quickRicer.library",
+        "title": "Open widget library",
+        "category": "quick-ricer"
+      },
+      {
+        "command": "quickRicer.picture",
+        "title": "Save a picture of the preview",
+        "category": "quick-ricer"
+      },
+      {
+        "command": "quickRicer.reload",
+        "title": "Reload preview",
+        "category": "quick-ricer"
+      },
+      {
+        "command": "quickRicer.wallpaper",
+        "title": "Choose a wallpaper",
+        "category": "quick-ricer"
+      },
+      {
+        "command": "quickRicer.output",
+        "title": "Show console and blocked commands",
+        "category": "quick-ricer"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "quickRicer.preview",
+          "when": "resourceExtname == .qml",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "quickRicer.picture",
+          "when": "quickRicer.open"
+        },
+        {
+          "command": "quickRicer.reload",
+          "when": "quickRicer.open"
+        },
+        {
+          "command": "quickRicer.wallpaper",
+          "when": "quickRicer.open"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "quickRicer.preview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "resourceExtname == .qml && editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "quick-ricer",
+      "properties": {
+        "quickRicer.reloadDelay": {
+          "type": "number",
+          "default": 150,
+          "minimum": 0,
+          "maximum": 2000,
+          "description": "Milliseconds to wait after a key before the preview reloads."
+        },
+        "quickRicer.wallpaper": {
+          "type": "string",
+          "format": "color-hex",
+          "default": "#5b6b73",
+          "description": "Plain color behind the preview, when no wallpaper picture is chosen."
+        },
+        "quickRicer.ignore": {
+          "type": "string",
+          "default": "**/{node_modules,.git,dist,build}/**",
+          "description": "Files to leave out of the preview, as a glob."
+        }
+      }
+    },
+    "grammars": [
+      {
+        "language": "qml",
+        "scopeName": "source.qml",
+        "path": "./syntaxes/qml.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --minify --outfile=dist/extension.js",
+    "package": "npm run build && vsce package --no-dependencies",
+    "sync": "node tools/sync.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.28.2",
+    "qmlbox": "^0.1.7",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "day-arc",
+  "name": "Day arc",
+  "version": "0.1.0",
+  "description": "The sun crosses an arc from sunrise to sunset, and the moon takes over at night.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "DayArc.qml",
+  "kind": "desktop",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "clock",
+    "sun"
+  ],
+  "palette": [
+    "#182033",
+    "#E8E9F2",
+    "#F7B65B"
+  ]
+}

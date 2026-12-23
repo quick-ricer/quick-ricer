@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "level-pill",
+  "name": "Level pill",
+  "version": "0.1.0",
+  "description": "Shows the volume when it changes. Set hideAfter to make it fade away on its own.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "LevelPill.qml",
+  "kind": "overlay",
+  "modules": [
+    "Quickshell.Services.Pipewire"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "audio",
+    "osd",
+    "pill"
+  ],
+  "palette": [
+    "#1F1A24",
+    "#EFE6F0",
+    "#E594B8"
+  ]
+}
