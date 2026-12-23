@@ -7,14 +7,14 @@ import Quickshell
 Rectangle {
     id: root
 
-    property color ground: "#0E1A21"
-    property color ink: "#F3E9D6"
-    property color accent: "#F2B84B"
+    property color ground: "#15181C"
+    property color ink: "#ECE9E2"
+    property color accent: "#E8A857"
     property int holdFor: 700
 
-    implicitWidth: row.implicitWidth + 28
-    implicitHeight: row.implicitHeight + 28
-    radius: 24
+    implicitWidth: row.implicitWidth + 36
+    implicitHeight: row.implicitHeight + 32
+    radius: 36
     color: ground
 
     function lock(): void { Quickshell.execDetached(["loginctl", "lock-session"]); }
@@ -27,64 +27,73 @@ Rectangle {
         property string label
         property string icon
         property bool hold: false
+        property real held: 0
         signal activated
 
-        width: 84
-        height: 92
+        width: 76
+        height: 98
 
         Rectangle {
-            anchors.fill: parent
-            radius: 16
-            color: Qt.alpha(root.ink, press.pressed || hover.hovered ? 0.18 : 0.08)
-            clip: true
+            id: key
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 68
+            height: 68
+            radius: press.pressed ? 34 : 24
+            color: Qt.alpha(root.ink, press.containsMouse ? 0.17 : 0.09)
+            Behavior on radius { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
-            Rectangle {
-                id: fill
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                height: 0
-                radius: 16
-                color: root.accent
-                opacity: 0.45
-
-                NumberAnimation on height {
-                    id: filling
-                    running: false
-                    from: 0
-                    to: action.height
-                    duration: root.holdFor
-                    onFinished: { fill.height = 0; action.activated(); }
+            Shape {
+                anchors.fill: parent
+                visible: action.held > 0
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: root.accent
+                    strokeWidth: 4
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    PathAngleArc { centerX: 34; centerY: 34; radiusX: 32; radiusY: 32; startAngle: -90; sweepAngle: 360 * Math.max(0.001, action.held) }
+                }
+            }
+            Shape {
+                anchors.centerIn: parent
+                width: 26
+                height: 26
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: action.hold ? root.accent : root.ink
+                    strokeWidth: 2.2
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg { path: action.icon }
                 }
             }
         }
 
-        Shape {
-            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 18 }
-            width: 26
-            height: 26
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeColor: root.ink
-                strokeWidth: 2.4
-                fillColor: "transparent"
-                capStyle: ShapePath.RoundCap
-                joinStyle: ShapePath.RoundJoin
-                PathSvg { path: action.icon }
-            }
-        }
-        Text {
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 14 }
-            text: action.label
-            color: root.ink
-            font { pixelSize: 13; bold: true }
+        NumberAnimation {
+            id: filling
+            target: action
+            property: "held"
+            from: 0
+            to: 1
+            duration: root.holdFor
+            onFinished: { action.held = 0; action.activated(); }
         }
 
-        HoverHandler { id: hover }
+        Text {
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 2 }
+            text: action.held > 0 ? "Hold" : action.label
+            color: root.ink
+            font { pixelSize: 13; weight: Font.Medium }
+        }
+
         MouseArea {
             id: press
             anchors.fill: parent
+            hoverEnabled: true
             onPressed: if (action.hold) filling.restart()
-            onReleased: if (action.hold) { filling.stop(); fill.height = 0; }
-            onCanceled: { filling.stop(); fill.height = 0; }
+            onReleased: { filling.stop(); action.held = 0; }
+            onCanceled: { filling.stop(); action.held = 0; }
             onClicked: if (!action.hold) action.activated()
         }
     }

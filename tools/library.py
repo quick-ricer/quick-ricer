@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Check, render and index the widgets.
 
-  library.py check [id ...]     validate, load with fake services, fail on any warning
+  library.py check [id ...]     validate, load with stand-in services, fail on any warning
   library.py render [id ...]    check, then write preview.png
   library.py index              write index.json
 """
 import json
-import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,63 +63,37 @@ def validate(folder):
     return data, errors
 
 
-def load(folder, entry, empty, out):
-    """Child process: load one widget with fake services and print what Qt complains about."""
-    from PySide6.QtCore import QEventLoop, QPointF, QTimer, QUrl, qInstallMessageHandler
-    from PySide6.QtGui import QColor, QFont, QGuiApplication
-    from PySide6.QtQml import QQmlComponent
-    from PySide6.QtQuick import QQuickItem, QQuickView
-
-    problems = []
-    app = QGuiApplication([])
-    app.setFont(QFont("Inter"))
-    qInstallMessageHandler(lambda kind, context, text: problems.append(text))
-    view = QQuickView()
-    view.engine().addImportPath(str(ROOT / "fakes"))
-    if empty:
-        fake = QQmlComponent(view.engine(), QUrl.fromLocalFile(str(ROOT / "fakes/NoHardware.qml")))
-        holder = fake.create()
-        problems += [e.toString() for e in fake.errors()]
-    component = QQmlComponent(view.engine(), QUrl.fromLocalFile(str(folder / entry)))
-    item = component.create()
-    problems += [e.toString() for e in component.errors()]
-    if isinstance(item, QQuickItem):
-        margin = 28
-        item.setParentItem(view.contentItem())
-        item.setPosition(QPointF(margin, margin))
-        width, height = item.implicitWidth(), item.implicitHeight()
-        if not empty and (width < 1 or height < 1):
-            problems.append("the root item has no implicitWidth or implicitHeight")
-        view.setColor(QColor("#5D7F80"))
-        view.resize(int(width + 2 * margin), int(height + 2 * margin))
-        view.show()
-        loop = QEventLoop()
-        QTimer.singleShot(500, loop.quit)
-        loop.exec()
-        if out:
-            view.grabWindow().save(out)
-    elif item is not None:
-        problems.append("the root must be a visual item, not a window")
-    print(json.dumps(problems))
-    sys.stdout.flush()
-    os._exit(0)
+NOTHING = {"hasBattery": False, "hasSpeakers": False, "hasPlayer": False, "hasWifi": False, "hasBluetooth": False, "hasWorkspaces": False, "trayIcons": False, "notifications": 0}
 
 
-def run(folder, entry, empty=False, out=""):
-    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "software", "QT_SCALE_FACTOR": "2", "LC_ALL": "C.UTF-8"}
-    try:
-        done = subprocess.run([sys.executable, __file__, "_load", str(folder), entry, "1" if empty else "", out], env=env, capture_output=True, text=True, timeout=30)
-        problems = json.loads(done.stdout.splitlines()[-1])
-    except subprocess.TimeoutExpired:
-        problems = ["did not finish loading in 30 seconds"]
-    except (IndexError, ValueError):
-        problems = [f"crashed while loading: {done.stderr.strip()[-300:]}"]
-    return [("with no hardware: " if empty else "") + p.replace(f"file://{ROOT}/", "") for p in problems]
+def run(folder, data, empty=False, out=""):
+    """Loads one widget with stand-in services and returns what Qt complains about."""
+    with tempfile.TemporaryDirectory() as pictures:
+        request = {
+            "files": {p.relative_to(folder).as_posix(): p.read_text() for p in folder.rglob("*.qml")},
+            "entry": data["entry"],
+            "hardware": NOTHING if empty else {"volume": 62},
+            "transparent": True,
+            "out": pictures,
+        }
+        try:
+            done = subprocess.run([sys.executable, str(ROOT / "sandbox/sandbox.py")], input=json.dumps(request), capture_output=True, text=True, timeout=60)
+            answer = json.loads(done.stdout.splitlines()[-1])
+        except subprocess.TimeoutExpired:
+            return ["did not finish loading in 60 seconds"]
+        except (IndexError, ValueError):
+            return [f"crashed while loading: {done.stderr.strip()[-300:]}"]
+        if "error" in answer:
+            return [answer["error"]]
+        problems = [f"{p['file']}:{p['line']}: {p['message']}" for p in answer["problems"] if not (empty and "implicitWidth" in p["message"])] + answer["console"]
+        if not answer["loaded"] and not problems:
+            problems = ["did not load"]
+        if not problems and out:
+            shutil.copy(answer["pictures"][0]["path"], out)
+        return [("with no hardware: " if empty else "") + p for p in problems]
 
 
 def main(argv):
-    if argv[:1] == ["_load"]:
-        load(Path(argv[1]), argv[2], bool(argv[3]), argv[4])
     if not argv or argv[0] not in ("check", "render", "index"):
         sys.exit(__doc__)
     folders = [WIDGETS / name for name in argv[1:]] or sorted(p for p in WIDGETS.iterdir() if p.is_dir())
@@ -126,7 +101,7 @@ def main(argv):
     for folder in folders:
         data, errors = validate(folder)
         if not errors and argv[0] != "index":
-            errors = run(folder, data["entry"], out=str(folder / "preview.png") if argv[0] == "render" else "") + run(folder, data["entry"], empty=True)
+            errors = run(folder, data, out=str(folder / "preview.png") if argv[0] == "render" else "") + run(folder, data, empty=True)
         if not errors and argv[0] != "render" and not (folder / "preview.png").is_file():
             errors = ["preview.png is missing: run library.py render " + folder.name]
         print(("FAIL " if errors else "ok   ") + folder.name, *errors, sep="\n     " if errors else "")

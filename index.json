@@ -5,7 +5,7 @@
       "id": "battery-pill",
       "name": "Battery pill",
       "version": "0.1.0",
-      "description": "Battery level with charging and low states.",
+      "description": "The pill is the battery: it fills with the charge and pulses when low.",
       "author": "shrey715",
       "license": "MIT",
       "entry": "BatteryPill.qml",
@@ -21,13 +21,18 @@
         "battery",
         "status"
       ],
+      "palette": [
+        "#182420",
+        "#8FCB9B",
+        "#8FCB9B"
+      ],
       "path": "widgets/battery-pill"
     },
     {
       "id": "clock-card",
       "name": "Clock card",
       "version": "0.1.0",
-      "description": "Large time with the date underneath.",
+      "description": "Large time over a row of weekdays, with today marked.",
       "author": "shrey715",
       "license": "MIT",
       "entry": "ClockCard.qml",
@@ -43,13 +48,128 @@
         "clock",
         "date"
       ],
+      "palette": [
+        "#20262A",
+        "#E9EDEE",
+        "#F2C063"
+      ],
       "path": "widgets/clock-card"
+    },
+    {
+      "id": "day-arc",
+      "name": "Day arc",
+      "version": "0.1.0",
+      "description": "The sun crosses an arc from sunrise to sunset, and the moon takes over at night.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "DayArc.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "clock",
+        "sun"
+      ],
+      "palette": [
+        "#182033",
+        "#E8E9F2",
+        "#F7B65B"
+      ],
+      "path": "widgets/day-arc"
+    },
+    {
+      "id": "launcher",
+      "name": "Launcher",
+      "version": "0.1.0",
+      "description": "Type to find an app, arrows to choose, Enter to open it.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "Launcher.qml",
+      "kind": "overlay",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "apps",
+        "search"
+      ],
+      "palette": [
+        "#17191D",
+        "#EAEAE6",
+        "#8CC7B5"
+      ],
+      "path": "widgets/launcher"
+    },
+    {
+      "id": "level-pill",
+      "name": "Level pill",
+      "version": "0.1.0",
+      "description": "Shows the volume when it changes. Set hideAfter to make it fade away on its own.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "LevelPill.qml",
+      "kind": "overlay",
+      "modules": [
+        "Quickshell.Services.Pipewire"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "audio",
+        "osd",
+        "pill"
+      ],
+      "palette": [
+        "#1F1A24",
+        "#EFE6F0",
+        "#E594B8"
+      ],
+      "path": "widgets/level-pill"
+    },
+    {
+      "id": "load-meter",
+      "name": "Load meter",
+      "version": "0.1.0",
+      "description": "Processor history as bars and memory in blocks, read from /proc.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "LoadMeter.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell.Io"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "cpu",
+        "memory",
+        "system"
+      ],
+      "palette": [
+        "#161A15",
+        "#DFE6D6",
+        "#A5C96C"
+      ],
+      "path": "widgets/load-meter"
     },
     {
       "id": "media-card",
       "name": "Media card",
       "version": "0.1.0",
-      "description": "Current track with artwork, progress and controls.",
+      "description": "Current track with a ring of progress around the artwork.",
       "author": "shrey715",
       "license": "MIT",
       "entry": "MediaCard.qml",
@@ -66,7 +186,96 @@
         "music",
         "mpris"
       ],
+      "palette": [
+        "#F3EEE6",
+        "#2B2623",
+        "#C8502E"
+      ],
       "path": "widgets/media-card"
+    },
+    {
+      "id": "month-card",
+      "name": "Month card",
+      "version": "0.1.0",
+      "description": "A month at a glance. Scroll to change month, click the name to come back to today.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "MonthCard.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "calendar",
+        "date"
+      ],
+      "palette": [
+        "#FAF7F0",
+        "#2A2926",
+        "#D0492F"
+      ],
+      "path": "widgets/month-card"
+    },
+    {
+      "id": "notification-stack",
+      "name": "Notification stack",
+      "version": "0.1.0",
+      "description": "Notifications in a pile. Point at it to spread them out, click one to dismiss it.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "NotificationStack.qml",
+      "kind": "overlay",
+      "modules": [
+        "Quickshell.Services.Notifications"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "notifications"
+      ],
+      "palette": [
+        "#1B1D21",
+        "#EDEDEA",
+        "#F0B25E"
+      ],
+      "path": "widgets/notification-stack"
+    },
+    {
+      "id": "pocket-pill",
+      "name": "Pocket pill",
+      "version": "0.1.0",
+      "description": "A small clock at the edge of the screen that opens into date, music and levels.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "PocketPill.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell",
+        "Quickshell.Services.Mpris",
+        "Quickshell.Services.Pipewire",
+        "Quickshell.Services.UPower"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "clock",
+        "music",
+        "pill"
+      ],
+      "palette": [
+        "#121314",
+        "#F1F0EC",
+        "#F0C24F"
+      ],
+      "path": "widgets/pocket-pill"
     },
     {
       "id": "power-menu",
@@ -93,13 +302,164 @@
         "power",
         "session"
       ],
+      "palette": [
+        "#221B19",
+        "#F3E7DF",
+        "#F0866B"
+      ],
       "path": "widgets/power-menu"
     },
     {
-      "id": "volume-slider",
-      "name": "Volume slider",
+      "id": "quick-tiles",
+      "name": "Quick tiles",
       "version": "0.1.0",
-      "description": "Drag or scroll to set the volume, click the speaker to mute.",
+      "description": "Wi-Fi, Bluetooth, sound and power mode. A tile rounds off when it is on.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "QuickTiles.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell.Bluetooth",
+        "Quickshell.Networking",
+        "Quickshell.Services.Pipewire",
+        "Quickshell.Services.UPower"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "wifi",
+        "bluetooth",
+        "settings",
+        "toggles"
+      ],
+      "palette": [
+        "#1A1F2B",
+        "#E3E8F4",
+        "#9DB6F5"
+      ],
+      "path": "widgets/quick-tiles"
+    },
+    {
+      "id": "spoken-clock",
+      "name": "Spoken clock",
+      "version": "0.1.0",
+      "description": "The time the way you would say it, to the nearest five minutes.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "SpokenClock.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "clock",
+        "text"
+      ],
+      "palette": [
+        "#EFE9DC",
+        "#2A2A28",
+        "#2F6F5E"
+      ],
+      "path": "widgets/spoken-clock"
+    },
+    {
+      "id": "status-beads",
+      "name": "Status beads",
+      "version": "0.1.0",
+      "description": "Battery, sound, network and time as small beads. Point at one to open it.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "StatusBeads.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell",
+        "Quickshell.Networking",
+        "Quickshell.Services.Pipewire",
+        "Quickshell.Services.UPower"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "status",
+        "battery",
+        "audio",
+        "wifi",
+        "clock"
+      ],
+      "palette": [
+        "#14222B",
+        "#DDEAF0",
+        "#6FC1DE"
+      ],
+      "path": "widgets/status-beads"
+    },
+    {
+      "id": "track-pill",
+      "name": "Track pill",
+      "version": "0.1.0",
+      "description": "What is playing, with the pill filling up as the song goes on. Click to pause, scroll to skip.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "TrackPill.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Services.Mpris"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "music",
+        "mpris"
+      ],
+      "palette": [
+        "#2A1B1D",
+        "#F7E6E1",
+        "#F2917F"
+      ],
+      "path": "widgets/track-pill"
+    },
+    {
+      "id": "tray-drawer",
+      "name": "Tray drawer",
+      "version": "0.1.0",
+      "description": "Tray icons tucked away until you open the drawer. Anything that wants attention stays out.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "TrayDrawer.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Services.SystemTray",
+        "Quickshell.Widgets"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "tray"
+      ],
+      "palette": [
+        "#F5F1E8",
+        "#2C2A26",
+        "#C4552D"
+      ],
+      "path": "widgets/tray-drawer"
+    },
+    {
+      "id": "volume-slider",
+      "name": "Volume ramp",
+      "version": "0.1.0",
+      "description": "A ramp of bars. Drag across it or scroll to set the volume, click the speaker to mute.",
       "author": "shrey715",
       "license": "MIT",
       "entry": "VolumeSlider.qml",
@@ -112,18 +472,24 @@
       ],
       "commands": [],
       "tags": [
-        "audio"
+        "audio",
+        "slider"
+      ],
+      "palette": [
+        "#15181C",
+        "#ECE9E2",
+        "#E8A857"
       ],
       "path": "widgets/volume-slider"
     },
     {
-      "id": "workspace-dots",
-      "name": "Workspace dots",
+      "id": "workspace-track",
+      "name": "Workspace track",
       "version": "0.1.0",
-      "description": "Numbered workspaces that grow when focused.",
+      "description": "Workspaces on one track, with a thumb that slides to the focused one.",
       "author": "shrey715",
       "license": "MIT",
-      "entry": "WorkspaceDots.qml",
+      "entry": "WorkspaceTrack.qml",
       "kind": "bar",
       "modules": [
         "Quickshell.Hyprland"
@@ -135,7 +501,12 @@
       "tags": [
         "workspaces"
       ],
-      "path": "widgets/workspace-dots"
+      "palette": [
+        "#1D1B2E",
+        "#E6E1F5",
+        "#B9A2F2"
+      ],
+      "path": "widgets/workspace-track"
     }
   ]
 }

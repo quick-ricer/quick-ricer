@@ -23,5 +23,10 @@
   "tags": [
     "power",
     "session"
+  ],
+  "palette": [
+    "#221B19",
+    "#F3E7DF",
+    "#F0866B"
   ]
 }

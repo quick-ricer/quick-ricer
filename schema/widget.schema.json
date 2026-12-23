@@ -18,6 +18,7 @@
     "modules": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^Quickshell(\\.[A-Za-z_]+)*$" }, "description": "Every Quickshell module the widget imports." },
     "compositors": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["any", "hyprland", "sway", "niri"] } },
     "commands": { "type": "array", "uniqueItems": true, "items": { "type": "string" }, "description": "Every command the widget can run." },
+    "palette": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }, "description": "Ground, ink and accent used in preview.png." },
     "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } }
   }
 }

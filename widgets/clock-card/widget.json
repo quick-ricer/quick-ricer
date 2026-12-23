@@ -3,7 +3,7 @@
   "id": "clock-card",
   "name": "Clock card",
   "version": "0.1.0",
-  "description": "Large time with the date underneath.",
+  "description": "Large time over a row of weekdays, with today marked.",
   "author": "shrey715",
   "license": "MIT",
   "entry": "ClockCard.qml",
@@ -18,5 +18,10 @@
   "tags": [
     "clock",
     "date"
+  ],
+  "palette": [
+    "#20262A",
+    "#E9EDEE",
+    "#F2C063"
   ]
 }

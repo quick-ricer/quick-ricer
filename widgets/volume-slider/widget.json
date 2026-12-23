@@ -1,9 +1,9 @@
 {
   "$schema": "../../schema/widget.schema.json",
   "id": "volume-slider",
-  "name": "Volume slider",
+  "name": "Volume ramp",
   "version": "0.1.0",
-  "description": "Drag or scroll to set the volume, click the speaker to mute.",
+  "description": "A ramp of bars. Drag across it or scroll to set the volume, click the speaker to mute.",
   "author": "shrey715",
   "license": "MIT",
   "entry": "VolumeSlider.qml",
@@ -16,6 +16,12 @@
   ],
   "commands": [],
   "tags": [
-    "audio"
+    "audio",
+    "slider"
+  ],
+  "palette": [
+    "#15181C",
+    "#ECE9E2",
+    "#E8A857"
   ]
 }
