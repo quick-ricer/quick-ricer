@@ -13,7 +13,8 @@ Rectangle {
     property color accent: "#E8A857"
     property bool open: false
 
-    // The window to open tray menus in. Set it to your bar.
+    // The window to open tray menus in. Set it to your bar. Quickshell only opens them if your shell.qml
+    // starts with the line //@ pragma UseQApplication
     property var window: null
     signal menuRequested(item: SystemTrayItem, x: real, y: real)
 

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width">
 <title>{{name}} · quick-ricer</title>
 <style>
-:root { --bg: #f3f3f3; --panel: #fff; --line: #e4e4e4; --ink: #1e1e1e; --mut: #6a6a6a; --hover: #f1f1f1; --pill: #e6e6e6; --err: #c0341d; --ease: cubic-bezier(0.25, 0.7, 0.2, 1); color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --bg: #181818; --panel: #232323; --line: #343434; --ink: #ececec; --mut: #a2a2a2; --hover: #2e2e2e; --pill: #3c3c3c; --err: #ff8a70; color-scheme: dark; } }
+:root { --bg: #f3f3f3; --panel: #fff; --line: #e4e4e4; --ink: #1e1e1e; --mut: #6a6a6a; --hover: #f1f1f1; --pill: #e6e6e6; --err: #c0341d; --field: #f1f1f1; --off: #c9c9c9; --acc: #1668c1; --on-acc: #fff; --ease: cubic-bezier(0.25, 0.7, 0.2, 1); color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #181818; --panel: #232323; --line: #343434; --ink: #ececec; --mut: #a2a2a2; --hover: #2e2e2e; --pill: #3c3c3c; --err: #ff8a70; --field: #333; --off: #575757; --acc: #2b7bd6; --on-acc: #fff; color-scheme: dark; } }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; margin: 0; }
 body { display: flex; flex-direction: column; font: 12px/1.45 Inter, system-ui, sans-serif; color: var(--ink); background: var(--bg); overflow: hidden; }
@@ -17,6 +17,36 @@ header svg { width: 20px; height: 20px; }
 header b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mut { color: var(--mut); }
 .grow { flex: 1; }
+#body { flex: 1; min-height: 0; display: flex; }
+#side { flex: none; width: 0; overflow: hidden; background: var(--panel); transition: width 0.22s var(--ease); }
+#side.open { width: 252px; }
+#panel { width: 252px; height: 100%; overflow: auto; border-left: 1px solid var(--line); }
+section { padding: 10px 12px 12px; border-bottom: 1px solid var(--line); }
+h2 { margin: 0; height: 24px; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+label { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 30px; }
+label > span { color: var(--mut); }
+label.range { grid-template-columns: 84px minmax(0, 1fr) 34px; }
+output { text-align: right; font-variant-numeric: tabular-nums; }
+input { font: inherit; color: inherit; margin: 0; }
+input[type='text'] { width: 100%; height: 26px; padding: 0 8px; border: 1px solid transparent; border-radius: 5px; background: var(--field); outline: 0; }
+input[type='text']:focus { border-color: var(--acc); }
+input[type='range'] { appearance: none; width: 100%; height: 16px; background: none; cursor: pointer; }
+input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--acc) 0 0) 0 / var(--v) 100% no-repeat, var(--off); }
+input[type='range']::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.3); }
+input[type='range']::-moz-range-track { height: 4px; border-radius: 2px; background: var(--off); }
+input[type='range']::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--acc); }
+input[type='checkbox'] { appearance: none; justify-self: end; flex: none; width: 28px; height: 16px; border-radius: 8px; background: var(--off); position: relative; cursor: pointer; transition: background-color 0.12s; }
+input[type='checkbox']::after { content: ''; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: translate 0.12s; }
+input[type='checkbox']:checked { background: var(--acc); }
+input[type='checkbox']:checked::after { translate: 12px 0; }
+.seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 2px; border-radius: 6px; background: var(--field); }
+.seg button { height: 24px; border-radius: 4px; text-align: center; color: var(--mut); transition: background-color 0.16s, color 0.12s; }
+.seg button[aria-pressed='true'] { background: var(--pill); color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.btn { height: 28px; padding: 0 11px; border-radius: 5px; background: var(--field); font-weight: 500; transition: background-color 0.12s, scale 0.12s; }
+.btn:hover { background: var(--pill); }
+.btn:active { scale: 0.96; }
+#rows span { display: inline-block; width: 62px; color: var(--mut); }
 main { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; overflow: hidden; background: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1px) 0 0 / 22px 22px; }
 canvas { display: block; border-radius: 9px; outline: 0; box-shadow: 0 0 0 5px #0d0e10, 0 0 0 6px rgba(128, 128, 128, 0.35), 0 18px 50px rgba(0, 0, 0, 0.32); touch-action: none; }
 #note { position: absolute; top: 12px; left: 50%; translate: -50% 0; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 8px; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 8px 26px rgba(0, 0, 0, 0.3); }
@@ -35,9 +65,9 @@ footer button[aria-pressed='true'] { background: var(--pill); color: var(--ink);
 </head>
 <body>
 <header>{{logo}}<b>{{name}}</b><span class="mut" id="size"></span></header>
-<main><canvas tabindex="0" aria-label="Preview"></canvas><div id="note" role="status">Starting</div></main>
+<div id="body"><main><canvas tabindex="0" aria-label="Preview"></canvas><div id="note" role="status">Starting</div></main><aside id="side" aria-label="Hardware" inert><div id="panel"></div></aside></div>
 <div id="out"><div id="rows" role="log" aria-live="off"></div></div>
-<footer><button data-show="log" aria-pressed="false">Output</button><button data-show="command" aria-pressed="false">Blocked commands</button><span class="grow"></span></footer>
+<footer><button data-show="log" aria-pressed="false">Output</button><button data-show="command" aria-pressed="false">Commands</button><span class="grow"></span><button id="toggle" aria-pressed="false">Hardware</button></footer>
 <script>
 // The numbers Linux has for keys, by the names browsers use.
 const KEYS = Object.fromEntries('Escape Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace Tab KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Enter ControlLeft KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backquote ShiftLeft Backslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight NumpadMultiply AltLeft Space CapsLock F1 F2 F3 F4 F5 F6 F7 F8 F9 F10'.split(' ').map((k, n) => [k, n + 1]))
@@ -68,7 +98,8 @@ function connect() {
     if (kind === 'size') { canvas.width = a; canvas.height = b; $('#size').textContent = `${a} × ${b}`; fit() }
     else if (kind === 'cursor') canvas.style.cursor = a
     else if (kind === 'ended') say(a)
-    else { lists[kind].push(a); if (lists[kind].length > 2000) lists[kind].shift(); label(); if (open === kind) add(a) }
+    else if (kind === 'hardware') know(a)
+    else { lists[kind].push(b ? [a, b] : a); if (lists[kind].length > 2000) lists[kind].shift(); label(); if (open === kind) add(lists[kind].at(-1)) }
   }
   socket.onclose = () => { if (note.hidden) say('The preview has stopped. Start it again and reload this page.') }
 }
@@ -109,7 +140,7 @@ canvas.onblur = () => send('release')
 function add(text) {
   const low = rows.scrollHeight - rows.scrollTop - rows.clientHeight < 30
   const row = document.createElement('div')
-  row.textContent = text
+  if (Array.isArray(text)) { row.append(Object.assign(document.createElement('span'), { textContent: text[0] }), text[1]) } else row.textContent = text
   if (open === 'log' && /\b(WARN|ERROR|CRITICAL|FATAL)\b/.test(text)) row.className = 'bad'
   rows.append(row)
   if (low) rows.scrollTop = rows.scrollHeight
@@ -117,16 +148,86 @@ function add(text) {
 function label() {
   for (const b of document.querySelectorAll('[data-show]')) {
     const n = lists[b.dataset.show].length
-    b.textContent = (b.dataset.show === 'log' ? 'Output' : 'Blocked commands') + (n ? ` ${n}` : '')
+    b.textContent = (b.dataset.show === 'log' ? 'Output' : 'Commands') + (n ? ` ${n}` : '')
     b.setAttribute('aria-pressed', open === b.dataset.show)
   }
 }
 document.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => {
   open = open === b.dataset.show ? '' : b.dataset.show
   out.classList.toggle('open', !!open)
-  if (open) { rows.replaceChildren(); lists[open].forEach(add); if (!lists[open].length) add(open === 'log' ? 'Nothing printed' : 'Nothing blocked'); rows.scrollTop = rows.scrollHeight }
+  if (open) { rows.replaceChildren(); lists[open].forEach(add); if (!lists[open].length) add(open === 'log' ? 'Nothing printed' : 'No commands yet'); rows.scrollTop = rows.scrollHeight }
   label()
 }))
+
+// ---- pretend hardware
+
+const GROUPS = [
+  ['Battery', 'hasBattery', ['range', 'battery', 'Level'], ['check', 'charging', 'Charging']],
+  ['Sound', 'hasSpeakers', ['range', 'volume', 'Volume'], ['check', 'muted', 'Muted']],
+  ['Music', 'hasPlayer', ['check', 'playing', 'Playing'], ['text', 'title', 'Title'], ['text', 'artist', 'Artist']],
+  ['Wi-Fi', 'hasWifi', ['check', 'wifi', 'On'], ['check', 'connected', 'Connected'], ['text', 'wifiName', 'Network'], ['range', 'signal', 'Signal']],
+  ['Bluetooth', 'hasBluetooth', ['check', 'bluetooth', 'On'], ['check', 'headphones', 'Headphones']],
+  ['Power mode', '', ['pick', 'profile', ['Saver', 'Balanced', 'Fast']]],
+  ['Tray icons', 'trayIcons'],
+  ['Notifications', '', ['text', 'notifyTitle', 'Heading'], ['text', 'notifyBody', 'Text'], ['check', 'notifyUrgent', 'Urgent'], ['send']],
+]
+let hardware = {}
+const show = []
+let held = {}, waiting = false
+/** Sends what changed, at most once per frame, and shows it at once. */
+function change(what) {
+  hardware = { ...hardware, ...what }
+  held = { ...held, ...what }
+  show.forEach((s) => s())
+  if (waiting) return
+  waiting = true
+  requestAnimationFrame(() => { waiting = false; send('set', held); held = {} })
+}
+function know(now) {
+  // A value that is being changed here is newer than the one that arrives.
+  hardware = { ...now, ...held }
+  show.forEach((s) => s())
+}
+const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e }
+function field([kind, key, name]) {
+  if (kind === 'send') return el('div', { className: 'chips' }, el('button', { className: 'btn', textContent: 'Send one', onclick: () => change({ sent: hardware.sent + 1 }) }))
+  if (kind === 'pick') {
+    const all = name.map((text, n) => el('button', { textContent: text, onclick: () => change({ [key]: n }) }))
+    show.push(() => all.forEach((b, n) => b.setAttribute('aria-pressed', hardware[key] === n)))
+    return el('div', { className: 'seg', role: 'group' }, ...all)
+  }
+  const input = el('input', { type: { check: 'checkbox', range: 'range', text: 'text' }[kind], ariaLabel: name })
+  if (kind === 'check') input.setAttribute('role', 'switch')
+  const amount = el('output')
+  input.oninput = () => change({ [key]: kind === 'check' ? input.checked : kind === 'range' ? +input.value : input.value })
+  show.push(() => {
+    if (kind === 'check') input.checked = hardware[key]
+    else if (kind === 'range') { input.value = hardware[key]; input.style.setProperty('--v', hardware[key] + '%'); amount.textContent = Math.round(hardware[key]) + '%' }
+    // Not under someone's cursor while they type.
+    else if (document.activeElement !== input) input.value = hardware[key]
+  })
+  return el('label', { className: kind }, el('span', { textContent: name }), input, ...(kind === 'range' ? [amount] : []))
+}
+for (const [title, on, ...fields] of GROUPS) {
+  const head = el('h2', { textContent: title }), rest = el('div', {}, ...fields.map(field))
+  if (on) {
+    const input = field(['check', on, title]).querySelector('input')
+    head.append(input)
+    show.push(() => { rest.hidden = !hardware[on] })
+  }
+  $('#panel').append(el('section', {}, head, rest))
+}
+const none = { hasBattery: false, hasSpeakers: false, hasPlayer: false, hasWifi: false, hasBluetooth: false, trayIcons: false }
+const all = Object.fromEntries(Object.keys(none).map((k) => [k, true]))
+$('#panel').append(el('section', {}, el('h2', { textContent: 'Situations' }), el('div', { className: 'chips' }, ...[
+  ['Low battery', { hasBattery: true, battery: 4, charging: false }],
+  ['Long title', { hasPlayer: true, title: 'A very long track title that keeps going well past the edge', artist: 'An artist with an equally long name' }],
+  ['Nothing connected', none],
+  ['Reset', { ...all, battery: 68, charging: false, volume: 45, muted: false, playing: true, title: 'Test track', artist: 'Test artist', wifi: true, connected: true, wifiName: 'Test network', signal: 78, bluetooth: true, headphones: true, profile: 1 }],
+].map(([textContent, what]) => el('button', { className: 'btn', textContent, onclick: () => change(what) })))))
+const toggle = $('#toggle'), side = $('#side')
+toggle.onclick = () => { const on = side.classList.toggle('open'); side.inert = !on; toggle.setAttribute('aria-pressed', on) }
+if (innerWidth > 1000) toggle.click()
 connect()
 </script>
 </body>

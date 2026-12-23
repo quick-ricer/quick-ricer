@@ -88,6 +88,8 @@ pub struct Picture {
     pub tiles: Vec<u64>,
     pub version: u64,
     pub cursor: String,
+    /// The pretend hardware as JSON.
+    pub hardware: String,
     pub events: Events,
     pub closed: bool,
 }
@@ -130,6 +132,7 @@ impl Shared {
                 tiles: vec![0; tiles],
                 version: 0,
                 cursor: "default".into(),
+                hardware: String::new(),
                 events: Events::default(),
                 closed: false,
             }),
@@ -139,6 +142,11 @@ impl Shared {
 
     pub fn tell(&self, event: serde_json::Value) {
         self.picture.lock().unwrap().events.push(event.to_string());
+        self.changed.notify_all();
+    }
+
+    pub fn hardware(&self, now: String) {
+        self.picture.lock().unwrap().hardware = now;
         self.changed.notify_all();
     }
 

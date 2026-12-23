@@ -1,0 +1,41 @@
+name: Engine
+
+on:
+  push:
+    branches: [main]
+    paths: [engine/**, .github/workflows/engine.yml]
+  pull_request:
+    paths: [engine/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # An older system on purpose: a program built here also runs on newer ones, but not the other way around.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxkbcommon-dev
+      - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - run: cargo clippy --release --locked --all-targets -- -D warnings
+      # Quickshell isn't here, so the tests that need it pass without checking anything.
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - name: Package
+        run: |
+          name=quick-ricer-$(target/release/quick-ricer --version | cut -d' ' -f2)-linux-x86_64
+          mkdir $name && cp target/release/quick-ricer README.md LICENSE $name/
+          tar czf $name.tar.gz $name && sha256sum $name.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quick-ricer-linux-x86_64
+          path: engine/*.tar.gz
+          if-no-files-found: error

@@ -14,7 +14,7 @@ It only runs Quickshell configs. Waybar, eww, AGS and other bars are out of scop
 ## Status
 
 - **Web app:** works. Real QML runs in the browser with stand-ins for Quickshell's modules. See [web](web)
-- **Linux app:** the engine works from the command line. It runs a rice in real Quickshell, in a sandbox, and shows it live in a browser tab. Pretend hardware and an app window are next. See [engine](engine)
+- **Linux app:** the engine works from the command line. It runs a rice in real Quickshell, in a sandbox, and shows it live in a browser tab. The battery, sound, network, music, tray and notifications in there are pretend, and you change them in a panel. An app window is next. See [engine](engine)
 
 Try it at [quick-ricer.vercel.app](https://quick-ricer.vercel.app).
 

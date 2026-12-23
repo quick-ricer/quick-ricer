@@ -11,13 +11,20 @@ use std::{
     io::{self, Write},
     os::{
         fd::AsRawFd,
-        unix::{ffi::OsStrExt, fs::PermissionsExt, net::UnixDatagram, process::ExitStatusExt},
+        unix::{
+            ffi::OsStrExt,
+            fs::PermissionsExt,
+            net::UnixDatagram,
+            process::{CommandExt, ExitStatusExt},
+        },
     },
     path::{Path, PathBuf},
     process::{Child, Command, ExitStatus, Stdio},
 };
 
 use smithay::reexports::rustix::io::{FdFlags, fcntl_setfd};
+
+use crate::inside;
 
 /// Commands that would act on the computer. This program takes their place, writes down the call and fails it.
 /// Other programs do run, but inside the sandbox, where there is nothing to act on.
@@ -32,24 +39,20 @@ const STAND_INS: &[&str] = &[
     "nmcli",
     "rfkill",
     "bluetoothctl",
-    "wpctl",
     "pactl",
     "pamixer",
     "amixer",
-    "playerctl",
     "brightnessctl",
     "light",
     "hyprctl",
     "swaymsg",
     "niri",
-    "notify-send",
     "xdg-open",
     "gio",
     "pkexec",
     "sudo",
     "su",
     "powerprofilesctl",
-    "upower",
     "grim",
     "slurp",
     "wl-copy",
@@ -71,8 +74,12 @@ const RUN: &str = "/run/user/1000";
 /// Set for stand-ins, so they know where to report.
 const REPORT: &str = "QUICK_RICER_REPORT";
 
+/// Commands that only reach the pretend services, so they really run. They are written down as well.
+const LET_THROUGH: &[&str] = &["wpctl", "playerctl", "notify-send", "upower"];
+
+/// SOCKET is replaced by where it listens.
 const BUS: &str = r#"<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
-<busconfig><type>session</type><listen>unix:tmpdir=/tmp</listen><auth>EXTERNAL</auth>
+<busconfig><type>session</type><listen>unix:path=SOCKET</listen><auth>EXTERNAL</auth>
 <policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy></busconfig>
 "#;
 
@@ -125,7 +132,9 @@ pub fn start(rice: &Rice, work: &Path, screen: &Path, graphics: bool) -> Result<
     let own = env::current_exe().map_err(|e| e.to_string())?;
     let io = |e: io::Error| format!("Could not prepare the sandbox: {e}");
 
-    fs::write(work.join("bus.conf"), BUS).map_err(io)?;
+    fs::write(work.join("system.conf"), BUS.replace("SOCKET", inside::SYSTEM_BUS)).map_err(io)?;
+    fs::write(work.join("session.conf"), BUS.replace("SOCKET", inside::SESSION_BUS)).map_err(io)?;
+    fs::write(work.join("pipewire.conf"), include_str!("inside/pipewire.conf")).map_err(io)?;
     fs::write(work.join("passwd"), format!("rice:x:1000:1000::{HOME}:/bin/sh\n")).map_err(io)?;
     fs::write(work.join("group"), "rice:x:1000:\n").map_err(io)?;
     fs::write(work.join("machine-id"), "00000000000000000000000000000001\n").map_err(io)?;
@@ -193,9 +202,14 @@ pub fn start(rice: &Rice, work: &Path, screen: &Path, graphics: bool) -> Result<
     let config = format!("{HOME}/.config/quickshell/rice");
     c.arg("--ro-bind").arg(&rice.folder).arg(&config);
     c.arg("--ro-bind").arg(&quickshell).arg("/app/quickshell");
-    c.arg("--ro-bind").arg(work.join("bus.conf")).arg("/app/bus.conf");
+    c.arg("--ro-bind").arg(&own).arg("/app/quick-ricer");
+    for file in ["system.conf", "session.conf", "pipewire.conf"] {
+        c.arg("--ro-bind").arg(work.join(file)).arg(format!("/app/{file}"));
+    }
+    c.args(["--dir", "/run/dbus"]);
     c.arg("--bind").arg(screen).arg(format!("{RUN}/wayland-0"));
     c.arg("--bind").arg(work.join("report")).arg(format!("{RUN}/report"));
+    c.arg("--bind").arg(work.join("control")).arg(format!("{RUN}/control"));
 
     // Over the real path as well, because a changed PATH misses scripts that name /usr/bin/systemctl.
     for name in STAND_INS {
@@ -207,6 +221,12 @@ pub fn start(rice: &Rice, work: &Path, screen: &Path, graphics: bool) -> Result<
                 c.arg("--ro-bind").arg(&own).arg(real);
             }
         }
+    }
+
+    // These stay where they are. The first place on the PATH is enough to hear about them, and some systems
+    // have rules for what runs from /usr/bin/notify-send that would stop this program.
+    for name in LET_THROUGH {
+        c.arg("--ro-bind").arg(&own).arg(format!("/app/bin/{name}"));
     }
 
     for (key, value) in [
@@ -222,6 +242,8 @@ pub fn start(rice: &Rice, work: &Path, screen: &Path, graphics: bool) -> Result<
         ("XDG_DATA_HOME", "/home/rice/.local/share"),
         ("XDG_DATA_DIRS", "/usr/local/share:/usr/share"),
         ("XDG_SESSION_TYPE", "wayland"),
+        // Without this, wpctl warns that it can't have real-time priority.
+        ("PIPEWIRE_DEBUG", "1"),
         ("XDG_CURRENT_DESKTOP", "quick-ricer"),
         (REPORT, "/run/user/1000/report"),
     ] {
@@ -236,9 +258,7 @@ pub fn start(rice: &Rice, work: &Path, screen: &Path, graphics: bool) -> Result<
         }
     }
     c.args(["--chdir", HOME]);
-    c.program = ["dbus-run-session", "--config-file=/app/bus.conf", "--", "/app/quickshell", "--no-color", "-p"]
-        .map(OsString::from)
-        .to_vec();
+    c.program = ["/app/quick-ricer", "inside"].map(OsString::from).to_vec();
     c.program.push(if rice.entry == "shell.qml" { config } else { format!("{config}/{}", rice.entry) }.into());
     let failed = |e: io::Error| format!("Could not start the sandbox: {e}");
     // On its command line they could be read from inside, along with the names of real folders.
@@ -272,7 +292,8 @@ impl Arguments {
     }
 }
 
-/// Where stand-ins report to. Each message is a command and its arguments, separated by zero bytes.
+/// Where stand-ins report to. Each message is "ran", "blocked" or "missing", the command and its arguments, separated by
+/// zero bytes.
 pub fn reports(work: &Path) -> io::Result<UnixDatagram> {
     UnixDatagram::bind(work.join("report"))
 }
@@ -281,14 +302,35 @@ pub fn reports(work: &Path) -> io::Result<UnixDatagram> {
 pub fn stand_in() -> Option<i32> {
     let mut args = env::args_os();
     let name = PathBuf::from(args.next()?).file_name()?.to_string_lossy().into_owned();
-    let to = env::var_os(REPORT);
-    if !STAND_INS.contains(&name.as_str()) || !Path::new("/app/quickshell").exists() {
+    if !STAND_INS.iter().chain(LET_THROUGH).any(|n| *n == name) || !Path::new("/app/quickshell").exists() {
         return None;
     }
-    let call = std::iter::once(name).chain(args.map(|a| a.to_string_lossy().into_owned())).collect::<Vec<_>>().join("\0");
-    if let (Ok(socket), Some(to)) = (UnixDatagram::unbound(), to.or_else(|| Some("/run/user/1000/report".into()))) {
-        let end = call.floor_char_boundary(4000);
-        let _ = socket.send_to(&call.as_bytes()[..end], to);
+    let args: Vec<OsString> = args.collect();
+    let real = LET_THROUGH.contains(&name.as_str()).then(|| Path::new("/usr/bin").join(&name));
+    let kind = match &real {
+        None => "blocked",
+        Some(real) if real.exists() => "ran",
+        Some(_) => "missing",
+    };
+    let call = [kind.to_string(), name.clone()]
+        .into_iter()
+        .chain(args.iter().map(|a| a.to_string_lossy().into_owned()))
+        .collect::<Vec<_>>()
+        .join("\0");
+    if let Ok(socket) = UnixDatagram::unbound() {
+        let to = env::var_os(REPORT).unwrap_or_else(|| format!("{RUN}/report").into());
+        let _ = socket.send_to(&call.as_bytes()[..call.floor_char_boundary(4000)], to);
+    }
+    if let Some(real) = real {
+        eprintln!(
+            "{name}: {}",
+            if real.exists() {
+                Command::new(real).arg0(&name).args(args).exec().to_string()
+            } else {
+                "not installed on this computer".into()
+            }
+        );
+        return Some(127);
     }
     Some(1)
 }

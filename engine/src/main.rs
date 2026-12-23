@@ -1,13 +1,14 @@
 //! Runs a Quickshell rice in a sandbox and shows it in a browser tab.
 
+mod inside;
 mod sandbox;
 mod screen;
 mod web;
 
 use std::{
     env, fs,
-    io::{BufRead, BufReader, Read},
-    os::unix::fs::DirBuilderExt,
+    io::{BufRead, BufReader, Read, Write},
+    os::unix::{fs::DirBuilderExt, net::UnixListener},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio, exit},
     sync::{Arc, mpsc},
@@ -16,7 +17,7 @@ use std::{
 };
 
 use screen::{Input, Shared};
-use serde_json::json;
+use serde_json::{Value, json};
 use smithay::reexports::calloop::channel;
 
 const HELP: &str = "\
@@ -28,6 +29,7 @@ Runs a Quickshell rice in a sandbox and shows it in a browser tab.
 <folder> has a shell.qml in it. One QML file works too.
 
   --size 1920x1080   the size of the screen, 1280x720 if left out
+  --set battery=12   change the pretend hardware. Can be given more than once
   --graphics         let the sandbox use the graphics card
   --port 7070        the port on this computer, any free one if left out
   --no-open          print the address without opening it
@@ -40,11 +42,15 @@ struct Options {
     port: u16,
     open: bool,
     wait: f64,
+    hardware: serde_json::Map<String, Value>,
 }
 
 fn main() {
     if let Some(code) = sandbox::stand_in() {
         exit(code);
+    }
+    if let Some(entry) = inside::wanted() {
+        inside::run(&entry);
     }
     if let Err(problem) = begin() {
         eprintln!("{problem}");
@@ -59,6 +65,7 @@ fn begin() -> Result<(), String> {
         port: 0,
         open: true,
         wait: 3.0,
+        hardware: Default::default(),
     };
     let mut words = vec![];
     let mut args = env::args().skip(1);
@@ -74,6 +81,11 @@ fn begin() -> Result<(), String> {
             }
             "--port" => options.port = value()?.parse().map_err(|_| "A port is a number up to 65535.")?,
             "--wait" => options.wait = value()?.parse().ok().filter(|s| (0.0..=600.0).contains(s)).ok_or("--wait takes a number of seconds.")?,
+            "--set" => {
+                let text = value()?;
+                let (key, value) = text.split_once('=').ok_or("--set takes a name and a value, such as battery=12.")?;
+                options.hardware.insert(key.into(), serde_json::from_str(value).unwrap_or_else(|_| value.into()));
+            }
             "--graphics" => options.graphics = true,
             "--no-open" => options.open = false,
             "-h" | "--help" => {
@@ -133,17 +145,20 @@ fn show(path: &Path, picture: Option<PathBuf>, options: Options) -> Result<(), S
     let signal = started.recv().map_err(|_| "The screen could not start.")??;
 
     // ---- what the rice says and tries
+    let control = control(&work.0, &shared, &options.hardware)?;
     let reports = sandbox::reports(&work.0).map_err(|e| format!("Could not prepare the sandbox: {e}"))?;
     {
         let (shared, quiet) = (shared.clone(), picture.is_some());
         thread::spawn(move || {
             let mut buffer = [0; 8192];
             while let Ok(n) = reports.recv(&mut buffer) {
-                let call = String::from_utf8_lossy(&buffer[..n]).split('\0').map(quote).collect::<Vec<_>>().join(" ");
+                let text = String::from_utf8_lossy(&buffer[..n]);
+                let Some((kind, call)) = text.split_once('\0') else { continue };
+                let call = call.split('\0').map(quote).collect::<Vec<_>>().join(" ");
                 if !quiet {
-                    println!("blocked  {call}");
+                    println!("{kind:8} {call}");
                 }
-                shared.tell(json!(["command", call]));
+                shared.tell(json!(["command", kind, call]));
             }
         });
     }
@@ -167,7 +182,7 @@ fn show(path: &Path, picture: Option<PathBuf>, options: Options) -> Result<(), S
         return result;
     }
 
-    let address = web::serve(shared.clone(), input, rice.name(), options.port).map_err(|e| format!("Could not use port {}: {e}", options.port))?;
+    let address = web::serve(shared.clone(), input, control, rice.name(), options.port).map_err(|e| format!("Could not use port {}: {e}", options.port))?;
     println!("{} is at {address}\nPress Ctrl+C to stop.", rice.name());
     if options.open {
         let _ = Command::new("xdg-open").arg(&address).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
@@ -179,6 +194,34 @@ fn show(path: &Path, picture: Option<PathBuf>, options: Options) -> Result<(), S
     // Long enough for the page to hear about it.
     thread::sleep(Duration::from_millis(300));
     Err(ended)
+}
+
+/// The line to the pretend services inside. What is sent to the result is passed in, and what comes out is kept
+/// for the page.
+fn control(work: &Path, shared: &Arc<Shared>, first: &serde_json::Map<String, Value>) -> Result<mpsc::Sender<String>, String> {
+    let first = Value::Object(first.clone());
+    inside::Hardware::default().with(&first).map_err(|e| format!("That hardware can't be set: {e}"))?;
+    let listener = UnixListener::bind(work.join("control")).map_err(|e| format!("Could not prepare the sandbox: {e}"))?;
+    let (to, changes) = mpsc::channel::<String>();
+    let _ = to.send(first.to_string());
+    let shared = shared.clone();
+    thread::spawn(move || {
+        // Only the first one to connect is ours. It does so before the rice starts.
+        let Ok((mut stream, _)) = listener.accept() else { return };
+        drop(listener);
+        let Ok(from) = stream.try_clone() else { return };
+        thread::spawn(move || {
+            for change in changes {
+                if writeln!(stream, "{change}").is_err() {
+                    return;
+                }
+            }
+        });
+        for line in BufReader::new(from).lines().map_while(Result::ok) {
+            shared.hardware(line);
+        }
+    });
+    Ok(to)
 }
 
 fn wait_for(child: &mut Child, seconds: f64) -> Result<(), String> {

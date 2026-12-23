@@ -9,6 +9,7 @@ use std::{
     sync::{
         Arc,
         atomic::{AtomicBool, AtomicUsize, Ordering},
+        mpsc,
     },
     thread,
     time::Duration,
@@ -28,6 +29,7 @@ const BUTTONS: [u32; 5] = [0x110, 0x112, 0x111, 0x113, 0x114];
 pub struct Site {
     pub shared: Arc<Shared>,
     pub input: Sender<Input>,
+    pub control: mpsc::Sender<String>,
     pub name: String,
     secret: String,
     port: u16,
@@ -35,7 +37,7 @@ pub struct Site {
 }
 
 /// Starts serving in the background and returns the address to open.
-pub fn serve(shared: Arc<Shared>, input: Sender<Input>, name: String, port: u16) -> io::Result<String> {
+pub fn serve(shared: Arc<Shared>, input: Sender<Input>, control: mpsc::Sender<String>, name: String, port: u16) -> io::Result<String> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port))?;
     let port = listener.local_addr()?.port();
     let mut bytes = [0u8; 16];
@@ -45,6 +47,7 @@ pub fn serve(shared: Arc<Shared>, input: Sender<Input>, name: String, port: u16)
     let site = Arc::new(Site {
         shared,
         input,
+        control,
         name,
         secret,
         port,
@@ -142,6 +145,10 @@ impl Site {
                 Some("wheel") => Input::Wheel(number(1).clamp(-2000.0, 2000.0), number(2).clamp(-2000.0, 2000.0)),
                 Some("key") if (1.0..=247.0).contains(&number(1)) => Input::Key(number(1) as u32, down),
                 Some("release") => Input::Release,
+                Some("set") if m.get(1).is_some_and(Value::is_object) => {
+                    let _ = self.control.send(m[1].to_string());
+                    continue;
+                }
                 _ => continue,
             };
             if self.input.send(input).is_err() {
@@ -162,7 +169,7 @@ impl Site {
 }
 
 fn feed(shared: Arc<Shared>, ready: Arc<AtomicBool>, open: Arc<AtomicBool>, mut socket: WebSocket<TcpStream>) {
-    let (mut seen, mut told, mut cursor) = (0, 0, String::new());
+    let (mut seen, mut told, mut cursor, mut hardware) = (0, 0, String::new(), String::new());
     let mut first = true;
     loop {
         let mut texts = vec![];
@@ -180,6 +187,10 @@ fn feed(shared: Arc<Shared>, ready: Arc<AtomicBool>, open: Arc<AtomicBool>, mut 
                 if picture.cursor != cursor {
                     cursor = picture.cursor.clone();
                     texts.push(json!(["cursor", cursor]).to_string());
+                }
+                if picture.hardware != hardware {
+                    hardware = picture.hardware.clone();
+                    texts.push(format!("[\"hardware\",{hardware}]"));
                 }
                 let events = &picture.events;
                 texts.extend(events.since(told).cloned());
