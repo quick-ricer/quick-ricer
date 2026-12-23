@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>{{name}} · quick-ricer</title>
+<style>
+:root { --bg: #f3f3f3; --panel: #fff; --line: #e4e4e4; --ink: #1e1e1e; --mut: #6a6a6a; --hover: #f1f1f1; --pill: #e6e6e6; --err: #c0341d; --ease: cubic-bezier(0.25, 0.7, 0.2, 1); color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #181818; --panel: #232323; --line: #343434; --ink: #ececec; --mut: #a2a2a2; --hover: #2e2e2e; --pill: #3c3c3c; --err: #ff8a70; color-scheme: dark; } }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 12px/1.45 Inter, system-ui, sans-serif; color: var(--ink); background: var(--bg); overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid #2b7bd6; outline-offset: -2px; }
+header { flex: none; height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 8px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header svg { width: 20px; height: 20px; }
+header b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mut { color: var(--mut); }
+.grow { flex: 1; }
+main { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; overflow: hidden; background: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1px) 0 0 / 22px 22px; }
+canvas { display: block; border-radius: 9px; outline: 0; box-shadow: 0 0 0 5px #0d0e10, 0 0 0 6px rgba(128, 128, 128, 0.35), 0 18px 50px rgba(0, 0, 0, 0.32); touch-action: none; }
+#note { position: absolute; top: 12px; left: 50%; translate: -50% 0; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 8px; background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 8px 26px rgba(0, 0, 0, 0.3); }
+#out { flex: none; height: 0; background: var(--panel); border-top: 1px solid var(--line); transition: height 0.22s var(--ease); overflow: hidden; }
+#out.open { height: 190px; }
+#rows { height: 189px; overflow: auto; padding: 6px 0; font: 11.5px/1.5 'JetBrains Mono', ui-monospace, monospace; }
+#rows div { padding: 2px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#rows .bad { color: var(--err); }
+footer { flex: none; height: 30px; padding: 0 6px; display: flex; align-items: center; gap: 2px; background: var(--panel); border-top: 1px solid var(--line); color: var(--mut); }
+footer button { height: 22px; padding: 0 9px; border-radius: 5px; transition: background-color 0.12s, color 0.12s; }
+footer button:hover { background: var(--hover); color: var(--ink); }
+footer button[aria-pressed='true'] { background: var(--pill); color: var(--ink); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>{{logo}}<b>{{name}}</b><span class="mut" id="size"></span></header>
+<main><canvas tabindex="0" aria-label="Preview"></canvas><div id="note" role="status">Starting</div></main>
+<div id="out"><div id="rows" role="log" aria-live="off"></div></div>
+<footer><button data-show="log" aria-pressed="false">Output</button><button data-show="command" aria-pressed="false">Blocked commands</button><span class="grow"></span></footer>
+<script>
+// The numbers Linux has for keys, by the names browsers use.
+const KEYS = Object.fromEntries('Escape Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace Tab KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Enter ControlLeft KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backquote ShiftLeft Backslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight NumpadMultiply AltLeft Space CapsLock F1 F2 F3 F4 F5 F6 F7 F8 F9 F10'.split(' ').map((k, n) => [k, n + 1]))
+Object.assign(KEYS, { F11: 87, F12: 88, IntlBackslash: 86, ControlRight: 97, AltRight: 100, Home: 102, ArrowUp: 103, PageUp: 104, ArrowLeft: 105, ArrowRight: 106, End: 107, ArrowDown: 108, PageDown: 109, Insert: 110, Delete: 111, MetaLeft: 125, MetaRight: 126, ContextMenu: 127 })
+
+const $ = (s) => document.querySelector(s)
+const canvas = $('canvas'), main = $('main'), note = $('#note'), rows = $('#rows'), out = $('#out')
+const paint = canvas.getContext('2d', { alpha: false, desynchronized: true })
+const lists = { log: [], command: [] }
+let open = '', socket, scale = 1
+
+const send = (...m) => socket.readyState === 1 && socket.send(JSON.stringify(m))
+const say = (text) => { note.textContent = text; note.hidden = !text }
+
+function fit() {
+  if (!canvas.width) return
+  scale = Math.min(1, (main.clientWidth - 40) / canvas.width, (main.clientHeight - 40) / canvas.height)
+  canvas.style.width = Math.round(canvas.width * scale) + 'px'
+}
+new ResizeObserver(fit).observe(main)
+
+function connect() {
+  socket = new WebSocket(new URL('live', location.href.replace('http', 'ws')))
+  socket.binaryType = 'arraybuffer'
+  socket.onmessage = ({ data }) => {
+    if (typeof data !== 'string') return draw(data)
+    const [kind, a, b] = JSON.parse(data)
+    if (kind === 'size') { canvas.width = a; canvas.height = b; $('#size').textContent = `${a} × ${b}`; fit() }
+    else if (kind === 'cursor') canvas.style.cursor = a
+    else if (kind === 'ended') say(a)
+    else { lists[kind].push(a); if (lists[kind].length > 2000) lists[kind].shift(); label(); if (open === kind) add(a) }
+  }
+  socket.onclose = () => { if (note.hidden) say('The preview has stopped. Start it again and reload this page.') }
+}
+function draw(data) {
+  const view = new DataView(data)
+  for (let at = 0; at < data.byteLength;) {
+    const [x, y, w, h] = [0, 2, 4, 6].map((n) => view.getUint16(at + n, true))
+    paint.putImageData(new ImageData(new Uint8ClampedArray(data, at + 8, w * h * 4), w, h), x, y)
+    at += 8 + w * h * 4
+  }
+  if (note.textContent === 'Starting') say('')
+  requestAnimationFrame(() => send('shown'))
+}
+
+// ---- mouse and keys
+
+const place = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale] }
+let next = null
+canvas.onpointermove = (e) => {
+  if (!next) requestAnimationFrame(() => { send('move', ...next); next = null })
+  next = place(e)
+}
+canvas.onpointerdown = (e) => { e.preventDefault(); canvas.focus(); canvas.setPointerCapture(e.pointerId); flush(e); send('button', e.button, true) }
+canvas.onpointerup = (e) => { flush(e); send('button', e.button, false) }
+canvas.onpointerleave = () => send('leave')
+function flush(e) { if (next) next = place(e); send('move', ...place(e)) }
+canvas.oncontextmenu = (e) => e.preventDefault()
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); const k = e.deltaMode ? 33 : 1; send('wheel', e.deltaX * k, e.deltaY * k) }, { passive: false })
+for (const type of ['keydown', 'keyup']) canvas.addEventListener(type, (e) => {
+  if (!KEYS[e.code]) return
+  e.preventDefault()
+  if (!e.repeat) send('key', KEYS[e.code], type === 'keydown')
+})
+canvas.onblur = () => send('release')
+
+// ---- what it printed and tried to run
+
+function add(text) {
+  const low = rows.scrollHeight - rows.scrollTop - rows.clientHeight < 30
+  const row = document.createElement('div')
+  row.textContent = text
+  if (open === 'log' && /\b(WARN|ERROR|CRITICAL|FATAL)\b/.test(text)) row.className = 'bad'
+  rows.append(row)
+  if (low) rows.scrollTop = rows.scrollHeight
+}
+function label() {
+  for (const b of document.querySelectorAll('[data-show]')) {
+    const n = lists[b.dataset.show].length
+    b.textContent = (b.dataset.show === 'log' ? 'Output' : 'Blocked commands') + (n ? ` ${n}` : '')
+    b.setAttribute('aria-pressed', open === b.dataset.show)
+  }
+}
+document.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => {
+  open = open === b.dataset.show ? '' : b.dataset.show
+  out.classList.toggle('open', !!open)
+  if (open) { rows.replaceChildren(); lists[open].forEach(add); if (!lists[open].length) add(open === 'log' ? 'Nothing printed' : 'Nothing blocked'); rows.scrollTop = rows.scrollHeight }
+  label()
+}))
+connect()
+</script>
+</body>
+</html>
