@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -180,8 +181,10 @@ def check(files: Files = None, folder: Folder = None, entry: Entry = None, shell
     problems: list[str] = []
     commands: set[str] = set()
     size = None
-    for name, hardware in situations.items():
-        answer, _ = run({"files": sources, "entry": start, "shell": whole, "hardware": hardware, "scale": 1})
+    # Each one is its own process that mostly waits, so they go side by side.
+    with ThreadPoolExecutor(len(situations)) as pool:
+        answers = list(pool.map(lambda hardware: run({"files": sources, "entry": start, "shell": whole, "hardware": hardware, "scale": 1})[0], situations.values()))
+    for (name, hardware), answer in zip(situations.items(), answers):
         commands |= set(answer["blocked_commands"])
         size = size or answer["size"]
         for p in answer["problems"]:
