@@ -6,11 +6,13 @@
   library.py index              write index.json
 """
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -93,17 +95,24 @@ def run(folder, data, empty=False, out=""):
         return [("with no hardware: " if empty else "") + p for p in problems]
 
 
+def look(folder, what):
+    data, errors = validate(folder)
+    if not errors and what != "index":
+        errors = run(folder, data, out=str(folder / "preview.png") if what == "render" else "") + run(folder, data, empty=True)
+    if not errors and what != "render" and not (folder / "preview.png").is_file():
+        errors = ["preview.png is missing: run library.py render " + folder.name]
+    return data, errors
+
+
 def main(argv):
     if not argv or argv[0] not in ("check", "render", "index"):
         sys.exit(__doc__)
     folders = [WIDGETS / name for name in argv[1:]] or sorted(p for p in WIDGETS.iterdir() if p.is_dir())
     failed, index = False, []
-    for folder in folders:
-        data, errors = validate(folder)
-        if not errors and argv[0] != "index":
-            errors = run(folder, data, out=str(folder / "preview.png") if argv[0] == "render" else "") + run(folder, data, empty=True)
-        if not errors and argv[0] != "render" and not (folder / "preview.png").is_file():
-            errors = ["preview.png is missing: run library.py render " + folder.name]
+    # Each widget mostly waits for Qt to settle, so several can go at once.
+    with ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
+        results = list(pool.map(lambda folder: look(folder, argv[0]), folders))
+    for folder, (data, errors) in zip(folders, results):
         print(("FAIL " if errors else "ok   ") + folder.name, *errors, sep="\n     " if errors else "")
         failed |= bool(errors)
         if not errors:

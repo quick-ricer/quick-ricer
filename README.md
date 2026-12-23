@@ -52,7 +52,7 @@ Every widget takes `ground`, `ink` and `accent` colors.
 
 ## Status
 
-The widgets are written against the Quickshell 0.3.2 API and tested with the stand-ins in `sandbox/`. They have not been run inside Quickshell itself yet.
+The widgets are written against the Quickshell 0.3.2 API and tested with the stand-ins in `sandbox/`. All but Workspace track, which needs Hyprland, have also been loaded and drawn in Quickshell 0.3.2 itself.
 
 To add a widget, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
