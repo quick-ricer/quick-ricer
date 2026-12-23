@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "volume-slider",
+  "name": "Volume slider",
+  "version": "0.1.0",
+  "description": "Drag or scroll to set the volume, click the speaker to mute.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "VolumeSlider.qml",
+  "kind": "panel",
+  "modules": [
+    "Quickshell.Services.Pipewire"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "audio"
+  ]
+}

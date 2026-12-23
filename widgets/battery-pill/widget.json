@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "battery-pill",
+  "name": "Battery pill",
+  "version": "0.1.0",
+  "description": "Battery level with charging and low states.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "BatteryPill.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Services.UPower"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "battery",
+    "status"
+  ]
+}

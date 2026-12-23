@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "power-menu",
+  "name": "Power menu",
+  "version": "0.1.0",
+  "description": "Lock, sleep, restart and power off. Hold the last two to confirm.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "PowerMenu.qml",
+  "kind": "overlay",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [
+    "loginctl lock-session",
+    "systemctl poweroff",
+    "systemctl reboot",
+    "systemctl suspend"
+  ],
+  "tags": [
+    "power",
+    "session"
+  ]
+}

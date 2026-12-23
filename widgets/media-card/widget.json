@@ -1,0 +1,23 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "media-card",
+  "name": "Media card",
+  "version": "0.1.0",
+  "description": "Current track with artwork, progress and controls.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "MediaCard.qml",
+  "kind": "panel",
+  "modules": [
+    "Quickshell.Services.Mpris",
+    "Quickshell.Widgets"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "music",
+    "mpris"
+  ]
+}

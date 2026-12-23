@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "workspace-dots",
+  "name": "Workspace dots",
+  "version": "0.1.0",
+  "description": "Numbered workspaces that grow when focused.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "WorkspaceDots.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Hyprland"
+  ],
+  "compositors": [
+    "hyprland"
+  ],
+  "commands": [],
+  "tags": [
+    "workspaces"
+  ]
+}

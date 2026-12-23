@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "clock-card",
+  "name": "Clock card",
+  "version": "0.1.0",
+  "description": "Large time with the date underneath.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "ClockCard.qml",
+  "kind": "desktop",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "clock",
+    "date"
+  ]
+}

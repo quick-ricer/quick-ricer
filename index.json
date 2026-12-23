@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "widgets": [
+    {
+      "id": "battery-pill",
+      "name": "Battery pill",
+      "version": "0.1.0",
+      "description": "Battery level with charging and low states.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "BatteryPill.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Services.UPower"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "battery",
+        "status"
+      ],
+      "path": "widgets/battery-pill"
+    },
+    {
+      "id": "clock-card",
+      "name": "Clock card",
+      "version": "0.1.0",
+      "description": "Large time with the date underneath.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "ClockCard.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "clock",
+        "date"
+      ],
+      "path": "widgets/clock-card"
+    },
+    {
+      "id": "media-card",
+      "name": "Media card",
+      "version": "0.1.0",
+      "description": "Current track with artwork, progress and controls.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "MediaCard.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell.Services.Mpris",
+        "Quickshell.Widgets"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "music",
+        "mpris"
+      ],
+      "path": "widgets/media-card"
+    },
+    {
+      "id": "power-menu",
+      "name": "Power menu",
+      "version": "0.1.0",
+      "description": "Lock, sleep, restart and power off. Hold the last two to confirm.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "PowerMenu.qml",
+      "kind": "overlay",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [
+        "loginctl lock-session",
+        "systemctl poweroff",
+        "systemctl reboot",
+        "systemctl suspend"
+      ],
+      "tags": [
+        "power",
+        "session"
+      ],
+      "path": "widgets/power-menu"
+    },
+    {
+      "id": "volume-slider",
+      "name": "Volume slider",
+      "version": "0.1.0",
+      "description": "Drag or scroll to set the volume, click the speaker to mute.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "VolumeSlider.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell.Services.Pipewire"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "audio"
+      ],
+      "path": "widgets/volume-slider"
+    },
+    {
+      "id": "workspace-dots",
+      "name": "Workspace dots",
+      "version": "0.1.0",
+      "description": "Numbered workspaces that grow when focused.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "WorkspaceDots.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Hyprland"
+      ],
+      "compositors": [
+        "hyprland"
+      ],
+      "commands": [],
+      "tags": [
+        "workspaces"
+      ],
+      "path": "widgets/workspace-dots"
+    }
+  ]
+}
