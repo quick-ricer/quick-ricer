@@ -1,6 +1,7 @@
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Plus, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Engine, type Config } from './engine'
+import { Fading, Pill, turn, turnCard } from './motion'
 import { PALETTES, projectColors } from './palettes'
 import { addWidget, fail, get, HARDWARE, LIBRARY, paint, set, toast, useStore, type Hardware, type Palette, type Widget } from './store'
 import { bytesOf, useWallpaper, WallpaperButton } from './Wallpapers'
@@ -13,8 +14,8 @@ const Shot = ({ widget }: { widget: Widget }) => <img className="shot" src={widg
 function Card({ widget }: { widget: Widget }) {
   return (
     <div className="card">
-      <button onClick={() => set({ library: widget.id })}>
-        <span className={`pic is-${widget.kind}`} style={{ ['--tint' as string]: widget.palette[2] }}><Shot widget={widget} /></span>
+      <button onClick={() => turnCard(widget.id, () => set({ library: widget.id }))}>
+        <span data-widget={widget.id} className={`pic is-${widget.kind}`} style={{ ['--tint' as string]: widget.palette[2] }}><Shot widget={widget} /></span>
         <span className="cap"><b>{widget.name}</b><span className="mut cut">{widget.description}</span></span>
       </button>
       <button className="add" title="Add to project" aria-label={`Add ${widget.name}`} onClick={() => addWidget(widget)}><Plus size={15} /></button>
@@ -32,11 +33,11 @@ export function Gallery({ autoFocus = false }: { autoFocus?: boolean }) {
     <div className="gallery">
       <div className="tools">
         <input className="field" type="search" autoFocus={autoFocus} placeholder={`Search ${LIBRARY.length} widgets`} aria-label="Search widgets" value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="kinds" role="group" aria-label="Kind">{[['', 'All'], ...KINDS].map(([k, text]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{text}</button>)}</div>
+        <div className="kinds" role="group" aria-label="Kind">{[['', 'All'], ...KINDS].map(([k, text]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{text}</button>)}<Pill at={kind} /></div>
       </div>
       {KINDS.map(([k, text]) => {
         const some = list.filter((w) => w.kind === k)
-        return some.length > 0 && <section key={k}><h3>{text}</h3><div className="lib">{some.map((w) => <Card key={w.id} widget={w} />)}</div></section>
+        return some.length > 0 && <section key={k} className="appear"><h3>{text}</h3><div className="lib">{some.map((w) => <Card key={w.id} widget={w} />)}</div></section>
       })}
       {!list.length && <p className="mut">No widgets match.</p>}
     </div>
@@ -89,7 +90,7 @@ function Live({ widget, palette, hardware, onHardware }: { widget: Widget; palet
   return (
     <>
       <div ref={host} className="live" />
-      {shown !== widget.entry && <div className="cover" style={wall ? { background: `center / cover url("${wall.url}")` } : { background: color }}><Shot widget={widget} /></div>}
+      {shown !== widget.entry && <Fading className="cover" style={wall ? { background: `center / cover url("${wall.url}")` } : { background: color }}><Shot widget={widget} /></Fading>}
     </>
   )
 }
@@ -110,11 +111,11 @@ function Details({ widget }: { widget: Widget }) {
     <div className="details">
       <div className="stage2">
         <Live widget={widget} palette={palette} hardware={hardware} onHardware={(c) => setHardware((h) => ({ ...h, ...c }))} />
-        <div className="float tl"><button onClick={() => set({ library: '' })}><ArrowLeft size={15} />Library</button></div>
+        <div className="float tl"><button onClick={() => turnCard(widget.id, () => set({ library: '' }))}><ArrowLeft size={15} />Library</button></div>
         <div className="float bc"><button className="sq" title="Previous widget" aria-label="Previous widget" onClick={() => go(-1)}><ChevronLeft size={16} /></button><WallpaperButton up /><button className="sq" title="Next widget" aria-label="Next widget" onClick={() => go(1)}><ChevronRight size={16} /></button></div>
       </div>
       <aside>
-        <div className="scroll">
+        <div key={widget.id} className="scroll appear">
           <header><h2>{widget.name}</h2><p>{widget.description}</p></header>
           <section>
             <h3>Colors</h3>
@@ -155,7 +156,9 @@ export function LibraryPage() {
     if (id === null) return
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || get().dialog || (e.target as HTMLElement).closest?.('.pop')) return
-      set({ library: get().library ? '' : null })
+      const now = get().library
+      if (now) turnCard(now, () => set({ library: '' }))
+      else turn(() => set({ library: null }))
     }
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
@@ -165,7 +168,7 @@ export function LibraryPage() {
     <div className="libpage" role="region" aria-label="Library" style={{ left: inProject ? 44 : 0, bottom: inProject ? 24 : 0 }}>
       {widget ? <Details widget={widget} /> : (
         <div className="scroll"><div className="browse">
-          <div className="title"><h1>Library</h1><button className="icon" aria-label="Close the library" title="Close" onClick={() => set({ library: null })}><X size={17} /></button></div>
+          <div className="title"><h1>Library</h1><button className="icon" aria-label="Close the library" title="Close" onClick={() => turn(() => set({ library: null }))}><X size={17} /></button></div>
           <Gallery autoFocus />
         </div></div>
       )}

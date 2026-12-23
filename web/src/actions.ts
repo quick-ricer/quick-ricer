@@ -2,6 +2,7 @@ import { fromGitHubRepo } from 'qmlbox'
 import { canUseFolders, clean, decode, download, readDir, readList, readZip, unwrap, zip } from './disk'
 import { editors } from './editor'
 import type { Files } from './engine'
+import { turn } from './motion'
 import { addProject, addWallpaper, basename, BLANK, closeProject, closeTabs, dirtyPaths, fail, flush, get, HARDWARE, importFiles, sample, save, set, setPrefs, setTheme, shownTheme, dirname, toast } from './store'
 
 export interface Command { id: string; title: string; keys?: string; run: () => void; off?: () => boolean; hidden?: boolean }
@@ -72,10 +73,11 @@ export async function exportImage(name: string) {
   toast(`Exported ${name}.png`)
 }
 
-const side = (tab: 'files' | 'search' | 'commands') => () => {
+const side = (tab: 'files' | 'search') => () => {
   const shown = get().prefs.sideOpen && get().prefs.side === tab && get().library === null
-  set({ library: null })
-  setPrefs({ side: tab, sideOpen: !shown })
+  const change = () => { set({ library: null }); setPrefs({ side: tab, sideOpen: !shown }) }
+  if (get().library === null) change()
+  else turn(change)
 }
 const startNew = (kind: 'file' | 'folder') => () => {
   setPrefs({ side: 'files', sideOpen: true })
@@ -92,7 +94,7 @@ export const COMMANDS: Command[] = [
   { id: 'open-github', title: 'Open from GitHub…', hidden: embedded, run: () => set({ dialog: { kind: 'github' } }) },
   { id: 'open-sample', title: 'Open the Dunes sample', run: () => addProject('dunes-shell', sample('dunes-shell')) },
   { id: 'open-dusk', title: 'Open the Dusk sample', run: () => addProject('dusk-shell', sample('dusk-shell')) },
-  { id: 'close-project', title: 'Close project', off: noProject, run: closeProject },
+  { id: 'close-project', title: 'Close project', off: noProject, run: () => turn(closeProject) },
   { id: 'new-file', title: 'New file', keys: 'Alt+N', off: noProject, run: startNew('file') },
   { id: 'new-folder', title: 'New folder', keys: 'Alt+Shift+N', off: noProject, run: startNew('folder') },
   { id: 'add-files', title: 'Add files…', off: noProject, run: () => pick({ multiple: true }).then(async (l) => { if (l.length) importFiles(await readList(l), get().selected in (get().project?.files ?? {}) ? dirname(get().selected) : get().selected) }).catch(fail) },
@@ -107,8 +109,13 @@ export const COMMANDS: Command[] = [
   { id: 'find', title: 'Find in file', keys: 'Mod+F', off: noFile, run: () => { if (get().prefs.view === 'preview') setPrefs({ view: 'split' }); setTimeout(() => editors.find(), 20) } },
   { id: 'search', title: 'Search in project', keys: 'Mod+Shift+F', off: noProject, run: side('search') },
   { id: 'files', title: 'Explorer', keys: 'Mod+Shift+E', off: noProject, run: side('files') },
-  { id: 'library', title: 'Library', keys: 'Mod+Shift+L', run: () => set({ library: get().library === null ? '' : null }) },
-  { id: 'commands', title: 'Commands this config runs', off: noProject, run: side('commands') },
+  { id: 'library', title: 'Library', keys: 'Mod+Shift+L', run: () => turn(() => set({ library: get().library === null ? '' : null })) },
+  { id: 'commands', title: 'Commands this config runs', off: noProject, run: () => {
+    const { panel, panelTab } = get().prefs, away = get().library !== null
+    const change = () => { set({ library: null }); setPrefs({ panel: away || !panel || panelTab !== 'commands', panelTab: 'commands' }) }
+    if (away) turn(change)
+    else change()
+  } },
   { id: 'sidebar', title: 'Toggle sidebar', keys: 'Mod+B', off: noProject, run: () => setPrefs({ sideOpen: !get().prefs.sideOpen }) },
   { id: 'inspector', title: 'Toggle inspector', keys: 'Mod+Alt+B', off: noProject, run: () => setPrefs({ inspector: !get().prefs.inspector }) },
   { id: 'panel', title: 'Toggle output', keys: 'Mod+J', off: noProject, run: () => setPrefs({ panel: !get().prefs.panel }) },
@@ -117,7 +124,12 @@ export const COMMANDS: Command[] = [
   { id: 'view-preview', title: 'Show preview only', keys: 'Alt+3', off: noProject, run: () => setPrefs({ view: 'preview' }) },
   { id: 'reload', title: 'Reload preview', keys: 'Mod+Enter', off: noProject, run: () => window.dispatchEvent(new CustomEvent('reload-preview')) },
   { id: 'wallpaper', title: 'Add a wallpaper…', run: () => pick({ accept: 'image/*' }).then(([f]) => f && addWallpaper(f)).catch(fail) },
+  { id: 'zoom-in', title: 'Zoom in', keys: 'Alt+=', off: noProject, run: () => window.dispatchEvent(new CustomEvent('zoom-by', { detail: 1 })) },
+  { id: 'zoom-out', title: 'Zoom out', keys: 'Alt+-', off: noProject, run: () => window.dispatchEvent(new CustomEvent('zoom-by', { detail: -1 })) },
   { id: 'zoom-fit', title: 'Zoom to fit', keys: 'Alt+0', off: noProject, run: () => set({ zoom: 'fit' }) },
+  { id: 'zoom-width', title: 'Zoom to fit the width', keys: 'Alt+9', off: noProject, run: () => set({ zoom: 'width' }) },
+  { id: 'zoom-height', title: 'Zoom to fit the height', keys: 'Alt+8', off: noProject, run: () => set({ zoom: 'height' }) },
+  { id: 'zoom-100', title: 'Zoom to 100%', keys: 'Alt+7', off: noProject, run: () => set({ zoom: 1 }) },
   { id: 'reset-hardware', title: 'Reset fake hardware', run: () => set({ hardware: { ...HARDWARE, sent: get().hardware.sent } }) },
   { id: 'theme', title: 'Switch light and dark', run: () => { const p = get().prefs; setTheme(shownTheme(get()).dark ? p.light : p.dark) } },
   { id: 'themes', title: 'Theme…', run: () => set({ dialog: { kind: 'themes' } }) },

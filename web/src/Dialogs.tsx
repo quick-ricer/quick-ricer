@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { COMMANDS, exportFile, exportImage, exportProject, keyLabel, openGitHub } from './actions'
 import { basename, dirname, fail, get, open, set, setPrefs, setTheme, shownTheme, toast, useStore } from './store'
 import { themeOf, THEMES, type Theme } from './themes'
+import { Pill } from './motion'
 import { Dialog, Seg, Switch } from './ui'
 
 const close = () => set({ dialog: null })
@@ -109,6 +110,7 @@ const CREDITS: [string, string, string][] = [
 const About = () => (
   <Dialog title="About quick-ricer">
     <section className="scroll" style={{ gap: 0 }}>
+      <p style={{ paddingBottom: 10 }}>Free software under the GPL 3.0. <a href="https://github.com/quick-ricer/quick-ricer" target="_blank" rel="noreferrer">Source code</a></p>
       {CREDITS.map(([name, who, url]) => <div key={name} className="row" style={{ alignItems: 'start', padding: '5px 0', gridTemplateColumns: '112px minmax(0, 1fr)' }}><b style={{ fontWeight: 600 }}>{url ? <a href={url} target="_blank" rel="noreferrer">{name}</a> : name}</b><span>{who}</span></div>)}
     </section>
   </Dialog>
@@ -173,6 +175,7 @@ function Palette({ kind }: { kind: Kind }) {
           </li>
         })}
         {!items.length && <li className="mut">Nothing matches.</li>}
+        <Pill as="li" at={`${at} ${items[at]?.key} ${items.length}`} />
       </ul>
     </Dialog>
   )

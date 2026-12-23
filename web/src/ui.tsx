@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { command, keyLabel } from './actions'
+import { Pill, useGhost } from './motion'
 import { set } from './store'
 
 export type Item = { label: string; keys?: string; off?: boolean; run: () => void } | 'line'
@@ -13,6 +14,12 @@ export const item = (id: string, label?: string): Item => {
 export function Popup({ at, items, close }: { at: { x: number; y: number }; items: Item[]; close: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState(at)
+  useGhost(ref, { transform: 'translateY(-3px)' }, 110)
+  useLayoutEffect(() => {
+    // Moving along the menu bar swaps menus at once.
+    const last = document.querySelector('.ghost[role=menu]')
+    if (last) { last.remove(); ref.current!.style.animation = 'none' }
+  }, [])
   useLayoutEffect(() => {
     const box = ref.current!.getBoundingClientRect()
     setPos({ x: Math.max(4, Math.min(at.x, innerWidth - box.width - 4)), y: Math.max(4, Math.min(at.y, innerHeight - box.height - 4)) })
@@ -48,14 +55,17 @@ export function Popup({ at, items, close }: { at: { x: number; y: number }; item
 
 export function Dialog({ title, children, footer, className = '' }: { title?: string; children: ReactNode; footer?: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
+  const veil = useRef<HTMLDivElement>(null)
+  useGhost(veil, { transform: 'translateY(6px) scale(0.985)' }, 140)
   const close = () => set({ dialog: null })
+  // Read while rendering, before an input in here takes the focus.
+  const [before] = useState(() => document.activeElement as HTMLElement | null)
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null
-    if (!ref.current!.contains(before)) (ref.current!.querySelector<HTMLElement>('[autofocus], section input:not([role=switch])') ?? ref.current!).focus()
-    return () => before?.focus?.()
+    if (!ref.current!.contains(document.activeElement)) (ref.current!.querySelector<HTMLElement>('[autofocus], section input:not([role=switch])') ?? ref.current!).focus()
+    return () => { if (document.activeElement === document.body) before?.focus?.() }
   }, [])
   return (
-    <div className="veil" onPointerDown={(e) => e.target === e.currentTarget && close()} onKeyDown={(e) => {
+    <div ref={veil} className="veil" onPointerDown={(e) => e.target === e.currentTarget && close()} onKeyDown={(e) => {
       if (e.key === 'Escape') { e.stopPropagation(); close() }
       if (e.key !== 'Tab') return
       const all = [...ref.current!.querySelectorAll<HTMLElement>('button:not(:disabled), input, select, a')]
@@ -90,6 +100,7 @@ export function Drag({ dir, onMove, label }: { dir: 'v' | 'h'; onMove: (e: Point
 export const Seg = <T extends string>({ value, options, onChange, label }: { value: T; options: [T, ReactNode, string?][]; onChange: (v: T) => void; label: string }) => (
   <div className="seg" role="group" aria-label={label}>
     {options.map(([v, text, title]) => <button key={v} aria-pressed={v === value} aria-label={title} title={title} onClick={() => onChange(v)}>{text}</button>)}
+    <Pill at={value} />
   </div>
 )
 

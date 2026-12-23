@@ -1,6 +1,8 @@
 import { Plus, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { command } from './actions'
+import { useGhost } from './motion'
 import { removeWallpaper, setPrefs, useStore, type Wallpaper } from './store'
 import { Switch } from './ui'
 
@@ -22,7 +24,7 @@ export function WallpaperButton({ up = false }: { up?: boolean }) {
   return (
     <>
       <button ref={button} className="wallbtn" aria-haspopup="dialog" aria-expanded={open} title="Wallpaper" aria-label="Wallpaper" onClick={() => setOpen(!open)} style={now ? { backgroundImage: `url("${now.small}")` } : { background: color }} />
-      {open && <Picker anchor={button.current!} up={up} close={() => setOpen(false)} />}
+      {open && createPortal(<Picker anchor={button.current!} up={up} close={() => setOpen(false)} />, document.body)}
     </>
   )
 }
@@ -32,6 +34,7 @@ function Picker({ anchor, up, close }: { anchor: HTMLElement; up: boolean; close
   const { picture, wallpaper, behindWidgets } = useStore((s) => s.prefs)
   const ref = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState({ left: 0, top: 0 })
+  useGhost(ref, { transform: `translateY(${up ? 3 : -3}px)` }, 110)
   useLayoutEffect(() => {
     const a = anchor.getBoundingClientRect(), b = ref.current!.getBoundingClientRect()
     setAt({ left: Math.max(8, Math.min(a.right - b.width, innerWidth - b.width - 8)), top: up ? a.top - b.height - 8 : a.bottom + 8 })
@@ -46,7 +49,7 @@ function Picker({ anchor, up, close }: { anchor: HTMLElement; up: boolean; close
     return () => { removeEventListener('pointerdown', down, true); removeEventListener('keydown', key, true); removeEventListener('blur', close) }
   }, [])
   return (
-    <div ref={ref} className="pop walls" role="dialog" aria-label="Wallpaper" style={at}>
+    <div ref={ref} className={`pop walls ${up ? 'up' : ''}`} role="dialog" aria-label="Wallpaper" style={at}>
       <div className="wallgrid">
         {list.map((w) => (
           <div key={w.id}>

@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { editors } from './editor'
 import { objectAt, propsOf, scan, type Prop } from './qml'
+import { Pill } from './motion'
 import { flush, get, HARDWARE, set, setHardware, useStore, type Hardware } from './store'
 import { PALETTES, themeFile } from './palettes'
+import { Select } from './Select'
 import { Switch } from './ui'
+
+const PROFILES = ['Saver', 'Balanced', 'Performance'].map((label, n) => ({ value: String(n), label }))
 
 const words = (name: string) => name.replace(/^.*\./, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase()).replace(/ [A-Z]/g, (c) => c.toLowerCase())
 const hex6 = (v: string) => (/^#[\da-f]{3}$/i.test(v) ? '#' + [...v.slice(1)].map((c) => c + c).join('') : /^#[\da-f]{8}$/i.test(v) ? '#' + v.slice(3) : /^#[\da-f]{6}$/i.test(v) ? v : '#000000')
@@ -151,12 +155,12 @@ function HardwarePanel() {
       <div className="sec">
         <h3>System</h3>
         {level('Processor', 'cpu')}{level('Memory', 'memory')}
-        <Row label="Power mode"><select className="field" aria-label="Power mode" value={h.profile} onChange={(e) => setHardware({ profile: +e.target.value })}><option value={0}>Saver</option><option value={1}>Balanced</option><option value={2}>Performance</option></select></Row>
+        <Row label="Power mode"><Select className="field" label="Power mode" value={String(h.profile)} options={PROFILES} onChange={(v) => setHardware({ profile: +v })} /></Row>
         <Row label="Tray icons">{flip('Tray icons', 'trayIcons')}</Row>
       </div>
       <div className="sec">
         <h3>Workspace</h3>
-        <div className="seg" role="group" aria-label="Focused workspace" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)' }}>{[1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={h.workspace === n} onClick={() => setHardware({ workspace: n })}>{n}</button>)}</div>
+        <div className="seg" role="group" aria-label="Focused workspace" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)' }}>{[1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={h.workspace === n} onClick={() => setHardware({ workspace: n })}>{n}</button>)}<Pill at={h.workspace} /></div>
       </div>
       <div className="sec">
         <h3>Situations</h3>
@@ -176,8 +180,8 @@ export function Inspector() {
   const [tab, setTab] = useState<'props' | 'hardware'>('props')
   return (
     <aside className="insp" aria-label="Inspector">
-      <div className="itabs"><button aria-pressed={tab === 'props'} onClick={() => setTab('props')}>Properties</button><button aria-pressed={tab === 'hardware'} onClick={() => setTab('hardware')}>Hardware</button></div>
-      <div className="scroll">{tab === 'props' ? <Properties /> : <HardwarePanel />}</div>
+      <div className="itabs"><button aria-pressed={tab === 'props'} onClick={() => setTab('props')}>Properties</button><button aria-pressed={tab === 'hardware'} onClick={() => setTab('hardware')}>Hardware</button><Pill at={tab} /></div>
+      <div key={tab} className="scroll appear">{tab === 'props' ? <Properties /> : <HardwarePanel />}</div>
     </aside>
   )
 }

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>.rice { fill: #15181c } @media (prefers-color-scheme: dark) { .rice { fill: #ece9e2 } }</style>
+  <path class="rice" d="M12.6 5.2a4.2 4.2 0 0 1 6.8 0l9 14.6c2.2 3.8-.2 8.2-4.4 8.2H8c-4.2 0-6.6-4.4-4.4-8.2z"/>
+  <rect x="10.5" y="19" width="11" height="9" rx="2.5" fill="#e8a857"/>
+</svg>

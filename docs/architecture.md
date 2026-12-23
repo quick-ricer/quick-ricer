@@ -1,6 +1,13 @@
 # quick-ricer architecture
 
-This is a proposal. Nothing here has been built or tested in this repo yet.
+Milestone 1 is built, in [engine](../engine). The rest is a proposal.
+
+## Decided in milestone 1
+
+- **Our own compositor instead of labwc and wayvnc.** It is about 700 lines of Rust on top of Smithay. Pictures and input stay in one process, nothing extra has to be installed, and a click shows after 32 ms.
+- **Drawn on the processor.** Programs share memory with the compositor, so Mesa draws in software and shader effects still work. A full-screen animation at 1920 × 1080 reaches 60 pictures a second. That also suits a server without a graphics card.
+- **Only changed squares are sent**, uncompressed, over a WebSocket on this computer. A hosted version would need a video stream.
+- **Hyprland configs** still need Hyprland itself. It could run nested, but it asks for graphics buffers that our compositor doesn't take yet.
 
 ## Scope
 

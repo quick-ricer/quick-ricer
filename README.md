@@ -13,11 +13,15 @@ It only runs Quickshell configs. Waybar, eww, AGS and other bars are out of scop
 
 ## Status
 
-Design stage. There is no working code yet.
+- **Web app:** works. Real QML runs in the browser with stand-ins for Quickshell's modules. See [web](web)
+- **Linux app:** the engine works from the command line. It runs a rice in real Quickshell, in a sandbox, and shows it live in a browser tab. Pretend hardware and an app window are next. See [engine](engine)
 
-- [Architecture and open risks](docs/architecture.md)
-- [Design canvas](https://claude.ai/artifact/BipGtNHXb6jiLeMZpGoVQu) (private to its owner until shared)
+Try it at [quick-ricer.vercel.app](https://quick-ricer.vercel.app).
 
-## First milestone
+A VS Code extension, an MCP server for AI agents and a widget library live in repositories of their own, which aren't public yet.
 
-`quick-ricer run <folder>` starts one rice in a sandbox on Linux and shows it in a browser tab. The steps are in the architecture notes.
+[Architecture](docs/architecture.md)
+
+## License
+
+GPL-3.0-only, because the web app includes [qmlbox](https://github.com/OminduD/qmlbox). The widgets in `web/library` are MIT. Fonts are under the SIL Open Font License. Both texts are in `web/licenses`.

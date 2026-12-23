@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { editors } from './editor'
-import { commandsIn } from './qml'
 import { Explorer } from './Explorer'
 import { flush, get, open, toast, useStore } from './store'
 
@@ -57,25 +56,7 @@ function Search() {
   )
 }
 
-function Commands() {
-  const files = useStore((s) => s.project!.files)
-  const found = useMemo(() => Object.entries(files).flatMap(([path, text]) => (typeof text === 'string' && /\.(qml|js)$/.test(path) ? commandsIn(text).map((c) => ({ path, ...c })) : [])), [files])
-  return (
-    <>
-      <div className="head">Commands</div>
-      <div className="scroll"><div className="tree">
-        {found.map((c, n) => (
-          <button key={n} className="node" style={{ paddingLeft: 8, height: 40 }} onClick={() => open(c.path, c.line)}>
-            <span style={{ display: 'grid' }}><span className="mono cut">{c.command}</span><span className="mut cut">{c.path}:{c.line}</span></span>
-          </button>
-        ))}
-        {!found.length && <p className="mut" style={{ padding: '4px 8px' }}>This config doesn’t run any commands.</p>}
-      </div></div>
-    </>
-  )
-}
-
 export function Side() {
   const tab = useStore((s) => s.prefs.side)
-  return tab === 'files' ? <Explorer /> : tab === 'search' ? <Search /> : <Commands />
+  return tab === 'files' ? <Explorer /> : <Search />
 }

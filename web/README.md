@@ -19,7 +19,7 @@ There is no server. Projects and wallpapers are kept in the browser, or in a fol
 - `src/store.ts`: projects, files, wallpapers and settings
 - `src/actions.ts`: every command, shared by the menus, shortcuts and command palette
 - `runtime/`: the stand-ins for Quickshell's modules, and `Host.qml`, which shows a shell or a single widget
-- `library/`: a copy of the widgets from the library repo
+- `library/`: 18 widgets, MIT licensed
 - `samples/`: the configs under Open a sample
 
 `src/engine.ts`, `src/qml.ts`, `runtime/`, `library/` and `wallpapers/` are shared with the VS Code extension. `runtime/` and `library/` are shared with the MCP server.
@@ -27,6 +27,8 @@ There is no server. Projects and wallpapers are kept in the browser, or in a fol
 ## Why it stays fast
 
 - One Qt instance lives as long as the page. A reload writes only the files that changed, and Qt reuses its compiled copy of the stand-ins.
+- The preview stops drawing while the library covers it, and is stretched instead of redrawn while a panel slides.
+- Qt starts downloading while you look through the library, unless the browser is set to save data.
 - The editor hands its text to the rest of the app in a pause between keys, so typing doesn't redraw the panels.
 
 ## What the preview can't do
@@ -35,7 +37,7 @@ There is no server. Projects and wallpapers are kept in the browser, or in a fol
 - Commands never run. They are listed as blocked, and a `Process` ends with exit code 1 and no output. `FileView` knows a few files in `/proc` and nothing else.
 - `PanelWindow` anchors are renamed to `edges` when a file loads, because QML can't redefine `anchors`. Your files aren't changed.
 - It uses Qt 6.8, so newer Qt features won't work.
-- The stand-ins follow the Quickshell 0.3.2 API but haven't been compared with a running Quickshell.
+- The stand-ins follow the Quickshell 0.3.2 API and the library's widgets look the same in a real one, but other configs can still behave differently there.
 
 ## Credits
 

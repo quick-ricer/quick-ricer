@@ -3,9 +3,11 @@ import { defaultKeymap, history, historyKeymap, indentWithTab, redo, undo } from
 import { bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput, indentService, indentUnit, StreamLanguage, syntaxHighlighting } from '@codemirror/language'
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint'
 import { highlightSelectionMatches, openSearchPanel, search, searchKeymap } from '@codemirror/search'
-import { Compartment, EditorState, type Extension } from '@codemirror/state'
-import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view'
+import { Compartment, EditorState, type Extension, type StateEffect } from '@codemirror/state'
+import { drawSelection, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers, scrollPastEnd } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
+import { findPanel } from './find'
+import { EASE, still } from './motion'
 import { get, onFlush, set, setText, useStore, type Problem } from './store'
 
 const KEYWORDS = new Set('import as pragma property readonly required default signal function component enum on id var let const return if else for while of in new true false null undefined switch case break continue typeof this async await try catch throw'.split(' '))
@@ -56,33 +58,44 @@ const colors = HighlightStyle.define([
   { tag: t.comment, color: 'var(--c-com)' },
 ])
 
+const arrow = (open: boolean) => {
+  const el = document.createElement('span')
+  el.className = open ? 'fold open' : 'fold'
+  el.title = open ? 'Fold' : 'Unfold'
+  el.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'
+  return el
+}
+
 const look = EditorView.theme({
   '&': { height: '100%', color: 'var(--ink)', backgroundColor: 'var(--editor)', fontSize: 'var(--code)' },
   '.cm-scroller': { fontFamily: '"JetBrains Mono", ui-monospace, monospace', lineHeight: '1.6', fontVariantLigatures: 'none' },
   '&.cm-focused': { outline: 'none' },
   '.cm-content': { padding: '10px 0', caretColor: 'var(--ink)' },
-  '.cm-line': { padding: '0 16px 0 6px' },
+  '.cm-line': { padding: '0 16px 0 6px', transition: 'background-color 0.12s' },
   '.cm-gutters': { backgroundColor: 'var(--editor)', color: 'var(--faint)', border: 'none', paddingLeft: '4px' },
+  '.cm-gutterElement': { transition: 'color 0.12s' },
   '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--ink)' },
   '.cm-activeLine': { backgroundColor: 'var(--line-hl)' },
-  '.cm-cursor': { borderLeftColor: 'var(--ink)' },
+  // The caret glides between places instead of jumping.
+  '.cm-cursor': { borderLeft: '2px solid var(--caret)', marginLeft: '-1px', borderRadius: '1px', transition: 'left 0.07s ease-out, top 0.07s ease-out' },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: 'var(--select) !important' },
   '.cm-selectionMatch': { backgroundColor: 'var(--match)' },
   '&.cm-focused .cm-matchingBracket': { backgroundColor: 'var(--match)', outline: 'none' },
-  '.cm-foldGutter span': { color: 'var(--faint)' },
-  '.cm-foldPlaceholder': { background: 'var(--field)', border: 'none', color: 'var(--mut)', padding: '0 6px' },
+  '.cm-foldGutter .cm-gutterElement': { display: 'flex', alignItems: 'center', width: '16px' },
+  '.fold': { display: 'grid', placeItems: 'center', width: '16px', height: '16px', borderRadius: '4px', color: 'var(--mut)', transition: 'opacity 0.14s, background-color 0.12s' },
+  '.fold.open': { opacity: '0' },
+  '.fold.open svg': { rotate: '90deg' },
+  '.cm-gutters:hover .fold.open': { opacity: '1' },
+  '.fold:hover': { backgroundColor: 'var(--hover)', color: 'var(--ink)' },
+  '.cm-foldPlaceholder': { background: 'var(--field)', border: 'none', borderRadius: '4px', color: 'var(--mut)', margin: '0 2px', padding: '0 7px' },
+  '.cm-foldPlaceholder:hover': { background: 'var(--line)', color: 'var(--ink)' },
   '.cm-panels': { backgroundColor: 'var(--panel)', color: 'var(--ink)', borderColor: 'var(--line)' },
   '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--line)' },
-  '.cm-panel.cm-search': { padding: '8px 34px 8px 10px', font: '12px "Inter Variable", system-ui, sans-serif' },
-  '.cm-panel.cm-search label': { display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', marginRight: '6px' },
-  '.cm-textfield': { background: 'var(--field)', color: 'var(--ink)', border: '1px solid transparent', borderRadius: '5px', padding: '4px 7px', fontSize: '12px' },
-  '.cm-textfield:focus': { borderColor: 'var(--acc)', outline: 'none' },
-  '.cm-button': { background: 'var(--field)', color: 'var(--ink)', border: 'none', borderRadius: '5px', padding: '4px 9px', fontSize: '12px' },
-  '.cm-panel.cm-search [name=close]': { color: 'var(--mut)', fontSize: '18px', right: '8px', top: '6px' },
-  '.cm-tooltip': { backgroundColor: 'var(--raise)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: '6px', boxShadow: 'var(--shadow)', overflow: 'hidden' },
-  '.cm-tooltip-autocomplete > ul': { fontFamily: '"JetBrains Mono", monospace', fontSize: '12px' },
-  '.cm-tooltip-autocomplete > ul > li': { padding: '3px 10px !important' },
+  '.cm-tooltip': { backgroundColor: 'var(--raise)', color: 'var(--ink)', border: 'none', borderRadius: '8px', boxShadow: 'var(--shadow)', overflow: 'hidden' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul': { fontFamily: '"JetBrains Mono", monospace', fontSize: '12px', padding: '4px', maxHeight: '200px' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { height: '24px', lineHeight: '24px', padding: '0 8px', borderRadius: '5px' },
   '.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--acc)', color: 'var(--on-acc)' },
+  '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '700' },
   '.cm-diagnostic': { padding: '6px 10px', fontSize: '12px', borderLeft: 'none' },
   '.cm-lintRange-error': { backgroundImage: 'none', textDecoration: 'underline wavy var(--err) 1px', textUnderlineOffset: '3px' },
   '.cm-gutter-lint': { width: '10px' },
@@ -102,6 +115,13 @@ function complete(cx: CompletionContext) {
   }
 }
 
+/** Words from the file itself, without the ones listed above. */
+async function words(cx: CompletionContext) {
+  const known = new Set(complete(cx)?.options.map((o) => o.label))
+  const found = await completeAnyWord(cx)
+  return found && { ...found, options: found.options.filter((o) => !known.has(o.label)) }
+}
+
 const wrapping = new Compartment()
 
 /** One view, one saved state per file, so undo history and cursors survive tab switches. */
@@ -109,14 +129,15 @@ class Editors {
   view: EditorView | null = null
   private states = new Map<string, EditorState>()
   private path = ''
+  private spots = new Map<string, StateEffect<unknown>>()
   private project = ''
   private pending = ''
   private timer: ReturnType<typeof setTimeout> | undefined
 
   private extensions(path: string): Extension {
     return [
-      lineNumbers(), foldGutter({ openText: '⌄', closedText: '›' }), lintGutter(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(), highlightActiveLine(), highlightSelectionMatches(),
-      autocompletion({ override: [complete, completeAnyWord], icons: false }), search({ top: true }),
+      lineNumbers(), foldGutter({ markerDOM: arrow }), lintGutter(), highlightActiveLineGutter(), history(), drawSelection(), indentOnInput(), bracketMatching(), closeBrackets(), highlightActiveLine(), highlightSelectionMatches(), scrollPastEnd(),
+      autocompletion({ override: [complete, words], icons: false }), search({ top: true, createPanel: findPanel }),
       EditorState.allowMultipleSelections.of(true), indentUnit.of('    '), EditorState.tabSize.of(4), syntaxHighlighting(colors), look,
       /\.(qml|js|mjs)$/.test(path) ? [qml, indentation] : [],
       wrapping.of(get().prefs.wrap ? EditorView.lineWrapping : []),
@@ -160,24 +181,49 @@ class Editors {
   }
   unmount() {
     this.flush()
-    if (this.view && this.path) this.states.set(this.path, this.view.state)
+    this.keep()
     this.view?.destroy()
     this.view = null
+  }
+
+  /** Remembers the open file as it is, down to how far it is scrolled. */
+  private keep() {
+    if (!this.view || !this.path) return
+    this.states.set(this.path, this.view.state)
+    this.spots.set(this.path, this.view.scrollSnapshot())
   }
 
   show(project: string, path: string) {
     if (project === this.project) this.flush()
     this.pending = ''
-    if (project !== this.project) this.states.clear()
-    else if (this.view && this.path && this.path !== path) this.states.set(this.path, this.view.state)
+    const other = path !== this.path
+    if (project !== this.project) { this.states.clear(); this.spots.clear() }
+    else if (other) this.keep()
     this.project = project
     const text = String(get().project?.files[path] ?? '')
     let state = this.states.get(path)
-    if (!state || state.doc.toString() !== text) state = this.fresh(path)
+    if (!state || state.doc.toString() !== text) { state = this.fresh(path); this.spots.delete(path) }
     this.path = path
     this.view?.setState(state)
     this.track(state)
     this.wrap(get().prefs.wrap)
+    const v = this.view
+    if (!v || !other) return
+    const spot = this.spots.get(path)
+    if (spot) v.dispatch({ effects: spot })
+    else v.scrollDOM.scrollTo(0, 0)
+    if (!still()) v.scrollDOM.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 150, easing: EASE })
+  }
+
+  /** Moves the text to a place. Near ones scroll there, so you can see where you went. */
+  private reveal(pos: number) {
+    const v = this.view!, box = v.scrollDOM
+    const line = v.lineBlockAt(pos)
+    const top = Math.max(0, line.top - (box.clientHeight - line.height) / 2)
+    const far = Math.abs(top - box.scrollTop)
+    if (still() || far > box.clientHeight * 6) return v.dispatch({ effects: EditorView.scrollIntoView(pos, { y: 'center' }) })
+    if (line.top >= box.scrollTop + 24 && line.bottom <= box.scrollTop + box.clientHeight - 24) return v.dispatch({ effects: EditorView.scrollIntoView(pos) })
+    box.scrollTo({ top, behavior: 'smooth' })
   }
 
   forget(paths: string[]) {
@@ -208,14 +254,16 @@ class Editors {
     if (!v) return
     const at = v.state.doc.line(Math.min(Math.max(1, line), v.state.doc.lines))
     const pos = Math.min(at.to, at.from + column - 1)
-    v.dispatch({ selection: { anchor: pos }, effects: EditorView.scrollIntoView(pos, { y: 'center' }) })
-    v.focus()
+    v.dispatch({ selection: { anchor: pos } })
+    v.contentDOM.focus({ preventScroll: true })
+    this.reveal(pos)
   }
 
   select(from: number, to: number) {
     const v = this.view
     if (!v || to > v.state.doc.length) return
-    v.dispatch({ selection: { anchor: from, head: to }, effects: EditorView.scrollIntoView(from, { y: 'center' }) })
+    v.dispatch({ selection: { anchor: from, head: to } })
+    this.reveal(from)
   }
 
   mark(problems: Problem[]) {

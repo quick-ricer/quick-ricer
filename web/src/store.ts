@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import type { Files } from './engine'
+import { DOWNLOADS, type Files } from './engine'
+import { turn } from './motion'
 import { themeOf } from './themes'
 import { drop, loadAll, put, remember, remembered, removeFrom, writeTo } from './disk'
 
@@ -29,16 +30,19 @@ export const HARDWARE = { hasBattery: true, battery: 68, charging: false, hasSpe
 export type Hardware = typeof HARDWARE
 
 export interface Problem { path: string; line: number; column: number; message: string }
+/** A number is a scale. The others follow the size of the pane. */
+export type Zoom = number | 'fit' | 'width' | 'height'
 export interface Toast { id: number; text: string; action?: { label: string; run: () => void } }
 export type Dialog = null | { kind: 'export' | 'github' | 'settings' | 'shortcuts' | 'palette' | 'files' | 'themes' | 'about' } | { kind: 'confirm'; title: string; text: string; ok: string; run: () => void }
 
-const PREFS = { system: true, theme: 'light', light: 'light', dark: 'dark', fontSize: 13, wrap: false, autosave: false, view: 'split' as 'code' | 'split' | 'preview', side: 'files' as 'files' | 'search' | 'commands', sideOpen: true, inspector: true, panel: false, panelTab: 'problems' as 'problems' | 'console' | 'activity', scope: 'shell' as 'shell' | 'file', screen: '1280x720', wallpaper: '#5b6b73', picture: 'dunes', behindWidgets: true, sideWidth: 240, codeWidth: 42, panelHeight: 170 }
+const PREFS = { system: true, theme: 'light', light: 'light', dark: 'dark', fontSize: 13, wrap: false, autosave: false, view: 'split' as 'code' | 'split' | 'preview', side: 'files' as 'files' | 'search', sideOpen: true, inspector: true, panel: false, panelTab: 'problems' as 'problems' | 'console' | 'commands' | 'activity', scope: 'shell' as 'shell' | 'file', screen: '1280x720', wallpaper: '#5b6b73', picture: 'dunes', behindWidgets: true, sideWidth: 240, codeWidth: 42, panelHeight: 170 }
 export type Prefs = typeof PREFS
 
 function startPrefs(): Prefs {
   const prefs = { ...remembered('quick-ricer:prefs', PREFS), ...(innerWidth < 680 ? { sideOpen: false } : {}) }
+  // The library and the list of commands used to be in the sidebar.
+  if (!['files', 'search'].includes(prefs.side)) prefs.side = 'files'
   // Before there were more themes, 'system' was one of them.
-  if ((prefs.side as string) === 'library') prefs.side = 'files'
   if ((prefs.theme as string) === 'system') prefs.theme = 'light'
   else if (prefs.theme === 'dark' && prefs.system && !('light' in JSON.parse(localStorage.getItem('quick-ricer:prefs') ?? '{}'))) prefs.system = false
   return prefs
@@ -58,7 +62,7 @@ interface State {
   output: { id: number; text: string }[]
   activity: { id: number; command: string; count: number }[]
   status: 'loading' | 'running' | 'error'
-  zoom: number | 'fit'
+  zoom: Zoom
   dialog: Dialog
   /** the library page: closed, the list, or one widget */
   library: null | '' | string
@@ -179,18 +183,34 @@ function commit(change: Partial<Project>) {
 
 const entryOf = (files: Files) => ['shell.qml', ...Object.keys(files).sort()].find((p) => p in files && p.endsWith('.qml')) ?? Object.keys(files)[0] ?? ''
 
+/** Someone looking through the library is about to open something, so its preview starts downloading once the page is quiet. */
+function fetchAhead() {
+  if (!import.meta.env.PROD || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+  setTimeout(() => {
+    for (const href of DOWNLOADS) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href }))
+  }, 1200)
+}
+
+const OPEN = 'quick-ricer:open'
 export async function boot() {
   loadWallpapers()
   const projects = ((await loadAll<Project>()) ?? []).sort((a, b) => b.updated - a.updated)
-  set({ projects, ready: true })
-  if (projects.length) openProject(projects[0].id)
-  else addProject('dunes-shell', sample('dunes-shell'))
+  set({ projects })
+  // Reloading the page goes back to what was open. A new visit starts in the library.
+  const open = sessionStorage.getItem(OPEN)
+  if (projects.some((p) => p.id === open)) openProject(open!)
+  else {
+    set({ library: '' })
+    fetchAhead()
+  }
+  set({ ready: true })
+  useStore.subscribe((s) => sessionStorage.setItem(OPEN, s.project?.id ?? ''))
 }
 
 export function openProject(id: string) {
   flush()
   const project = get().projects.find((p) => p.id === id)
-  if (project) set({ project, folder: null, selected: project.active, problems: [], output: [], activity: [], cursor: { line: 1, column: 1 }, pos: 0 })
+  if (project) set({ project, library: null, folder: null, selected: project.active, problems: [], output: [], activity: [], cursor: { line: 1, column: 1 }, pos: 0 })
 }
 export function closeProject() {
   flush()
@@ -204,8 +224,12 @@ export function addProject(name: string, files: Files, folder: FileSystemDirecto
   for (let n = 2; names.has(unique); n++) unique = `${name}-${n}`
   const active = entryOf(files)
   const project: Project = { id: crypto.randomUUID?.() ?? String(Date.now()), name: unique, files, saved: files, folders: [], tabs: active ? [active] : [], active, updated: Date.now() }
-  set({ project, projects: [project, ...get().projects], folder, selected: active, problems: [], output: [], activity: [] })
-  setPrefs({ scope: 'shell.qml' in files ? 'shell' : 'file', side: 'files' })
+  const change = () => {
+    set({ project, library: null, projects: [project, ...get().projects], folder, selected: active, problems: [], output: [], activity: [] })
+    setPrefs({ scope: 'shell.qml' in files ? 'shell' : 'file', side: 'files' })
+  }
+  if (get().ready) turn(change)
+  else change()
   put(project)
 }
 
@@ -270,7 +294,9 @@ export function closeTabs(paths: string[]) {
   const at = p.tabs.indexOf(p.active)
   const active = tabs.includes(p.active) ? p.active : (p.tabs.slice(at).find((t) => tabs.includes(t)) ?? tabs[tabs.length - 1] ?? '')
   commit({ tabs, active })
+  if (active !== p.active) set({ selected: active })
 }
+export const orderTabs = (tabs: string[]) => commit({ tabs })
 
 const inside = (path: string, folder: string) => path === folder || path.startsWith(folder + '/')
 export const exists = (p: Project, path: string) => Object.keys(p.files).some((f) => inside(f, path)) || p.folders.some((f) => inside(f, path))
@@ -378,7 +404,8 @@ export function importFiles(files: Files, into: string) {
 /** The widget's code with other default colors. */
 export const paint = (code: string, palette: Palette) => ['ground', 'ink', 'accent'].reduce((text, name, n) => text.replace(new RegExp(`(property color ${name}: ")[^"]*`), `$1${palette[n]}`), code)
 
-export function addWidget(widget: Widget, palette?: Palette) {
+export const addWidget = (widget: Widget, palette?: Palette) => { turn(() => add(widget, palette)) }
+function add(widget: Widget, palette?: Palette) {
   const code = palette ? paint(widget.code, palette) : widget.code
   const p = get().project
   set({ library: null })

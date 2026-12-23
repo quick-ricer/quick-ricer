@@ -1,8 +1,9 @@
-import { ChevronDown, ChevronRight, ChevronsDownUp, File, FileCode2, FileCog, FileImage, FilePlus2, FileText, Folder, FolderOpen, FolderPlus, Upload } from 'lucide-react'
+import { ChevronRight, ChevronsDownUp, File, FileCode2, FileCog, FileImage, FilePlus2, FileText, Folder, FolderOpen, FolderPlus, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
 import { command, exportFile } from './actions'
 import { readList } from './disk'
 import { editors } from './editor'
+import { useGlide } from './motion'
 import { objectAt, scan } from './qml'
 import { basename, createFile, createFolder, dirname, duplicate, fail, importFiles, isDirty, join, move, nameProblem, open, remove, set, toast, useStore } from './store'
 import { Popup, type Item } from './ui'
@@ -152,7 +153,7 @@ export function Explorer() {
         onClick={() => { set({ selected: n.path }); n.folder ? toggle(n.path) : open(n.path); tree.current?.focus({ preventScroll: true }) }}
         onDoubleClick={() => !n.folder && editors.view?.focus()}
         onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); set({ selected: n.path }); setMenu({ x: e.clientX, y: e.clientY, node: n }) }}>
-        <span style={{ width: 12, flex: 'none' }}>{n.folder && (shut.has(n.path) ? <ChevronRight size={12} /> : <ChevronDown size={12} />)}</span>
+        <span style={{ width: 12, flex: 'none' }}>{n.folder && <ChevronRight size={12} className={`turns ${shut.has(n.path) ? '' : 'open'}`} />}</span>
         {n.folder ? (shut.has(n.path) ? <Folder size={14} color="var(--mut)" /> : <FolderOpen size={14} color="var(--mut)" />) : fileIcon(n.name)}
         <span className="cut grow">{n.name}</span>
         {dirty && <span className="dot" title="Not saved" />}
@@ -194,7 +195,9 @@ function Outline() {
   const [shown, setShown] = useState(true)
   const [view, setView] = useState({ top: 0, height: 400 })
   const box = useRef<HTMLDivElement>(null)
-  const text = shown && /\.qml$/.test(path) ? String(data) : ''
+  const sub = useRef<HTMLDivElement>(null)
+  const kept = useGlide(sub, 'height', shown, { shut: 31 })
+  const text = kept && /\.qml$/.test(path) ? String(data) : ''
   const tree = scan(text)
   const here = shown ? tree.flat.indexOf(objectAt(tree, pos)!) : -1
   useEffect(() => {
@@ -203,7 +206,7 @@ function Outline() {
     const watch = new ResizeObserver(() => setView((v) => ({ ...v, height: el.clientHeight })))
     watch.observe(el)
     return () => watch.disconnect()
-  }, [shown])
+  }, [kept])
   useEffect(() => {
     const el = box.current
     if (!el || here < 0) return
@@ -213,9 +216,9 @@ function Outline() {
   const from = Math.max(0, Math.floor(view.top / ROW) - 6)
   const rows = tree.flat.slice(from, from + Math.ceil(view.height / ROW) + 12)
   return (
-    <div className="sub" style={shown ? { flex: '0 1 42%', minHeight: 0, display: 'flex', flexDirection: 'column' } : undefined}>
-      <button aria-expanded={shown} onClick={() => setShown(!shown)}>{shown ? <ChevronDown size={12} /> : <ChevronRight size={12} />}Outline</button>
-      {shown && (
+    <div ref={sub} className="sub" style={shown ? { flex: '0 1 42%', minHeight: 0, display: 'flex', flexDirection: 'column' } : undefined}>
+      <button aria-expanded={shown} onClick={() => setShown(!shown)}><ChevronRight size={12} className={`turns ${shown ? 'open' : ''}`} />Outline</button>
+      {kept && (
         <div ref={box} className="scroll" onScroll={(e) => setView({ top: e.currentTarget.scrollTop, height: e.currentTarget.clientHeight })}><div className="tree" style={{ height: tree.flat.length * ROW + 12, position: 'relative' }}>
           {rows.map((o, n) => (
             <button key={from + n} className={`node ${here === from + n ? 'sel' : ''}`} style={{ position: 'absolute', top: (from + n) * ROW, left: 6, right: 6, width: 'auto', paddingLeft: 8 + o.depth * 12 }} onClick={() => open(path, o.line, o.start - text.lastIndexOf('\n', o.start - 1))}>
