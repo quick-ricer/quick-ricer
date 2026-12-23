@@ -1,6 +1,6 @@
 # quick-ricer library
 
-Quickshell widgets you can preview in [quick-ricer](https://github.com/shrey715/quick-ricer) or copy straight into your own config.
+Quickshell widgets you can preview in [quick-ricer](https://github.com/quick-ricer/quick-ricer) or copy straight into your own config.
 
 | | Widget | Kind | Needs |
 | --- | --- | --- | --- |
