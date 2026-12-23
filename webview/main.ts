@@ -1,6 +1,7 @@
 import type { Data, Problem, ToExtension, ToPage } from '../src/protocol'
 import { Engine, type Config, type EngineEvent } from './shared/engine'
 import { ICONS } from './icons'
+import { drawer as slider, openList, pill, show } from './motion'
 import './style.css'
 
 declare function acquireVsCodeApi(): { postMessage(m: ToExtension): void; getState(): any; setState(s: any): void }
@@ -11,7 +12,9 @@ const send = (m: ToExtension) => api.postMessage(m)
 
 const HARDWARE = { hasBattery: true, battery: 68, charging: false, hasSpeakers: true, volume: 45, muted: false, hasPlayer: true, playing: true, title: 'Test track', artist: 'Test artist', workspace: 1, wifi: true, wifiName: 'Test network', bluetooth: true, profile: 1, cpu: 32, memory: 54, trayIcons: true, notifications: 2, sent: 0, notifyTitle: 'Test message', notifyBody: 'This is what a notification looks like.', notifyUrgent: false, hasWifi: true, hasBluetooth: true }
 const SCREENS = ['1280x720', '1920x1080', '2560x1080', '1080x1920']
-const STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3]
+const LEAST = 0.05, MOST = 5
+const STEPS = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5]
+const ZOOMS = [{ value: 'fit', label: 'Fit' }, { value: 'width', label: 'Fit width' }, { value: 'height', label: 'Fit height' }, ...[0.25, 0.5, 0.75, 1, 1.5, 2, 3].map((n, k) => ({ value: String(n), label: `${n * 100}%`, after: k === 0 }))]
 type Files = Record<string, Data>
 
 const strip = (all: Record<string, string>) => Object.fromEntries(Object.entries(all).map(([k, v]) => [k.replace(/^.*\/|\.jpg$/g, ''), v]))
@@ -27,7 +30,7 @@ let active = ''
 let wallpaper = '#5b6b73'
 let picturePath = ''
 let ownUrl = ''
-let zoomed: number | 'fit' = 'fit'
+let zoomed: number | 'fit' | 'width' | 'height' = 'fit'
 let size = { w: 0, h: 0 }
 let focus = false
 let shot = 0
@@ -46,6 +49,8 @@ const entry = () => {
 
 // ---- page
 
+const CHEVRON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+
 type Child = Node | string | false | null
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, any> = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag)
@@ -61,23 +66,46 @@ const icon = (id: keyof typeof ICONS, title: string, onclick: () => void) => {
 }
 
 const scopes = (['shell', 'file'] as const).map((v) => h('button', { onclick: () => { kept.scope = v; keep(); draw(); render() } }, v === 'shell' ? 'Shell' : 'Widget'))
-const screens = h('select', { ariaLabel: 'Screen size', onchange: () => { kept.screen = screens.value; keep(); layout() } }, ...SCREENS.map((s) => h('option', { value: s }, s.replace('x', ' × '))))
+/** The outline of a screen, so the shapes can be told apart at a glance. */
+const outline = (s: string) => {
+  const [w, t] = s.split('x').map(Number), k = 15 / Math.max(w, t)
+  return `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="${9 - (w * k) / 2}" y="${9 - (t * k) / 2}" width="${w * k}" height="${t * k}" rx="1.75" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`
+}
+const sizeName = (s: string) => s.replace('x', ' × ')
+const screens = h('button', { className: 'select', onclick: () => openList({ anchor: screens, label: 'Screen size', value: kept.screen, rows: SCREENS.map((s) => ({ value: s, label: sizeName(s), icon: outline(s) })), pick: (v) => { kept.screen = v; keep(); draw() } }) })
+for (const [k, v] of [['aria-label', 'Screen size'], ['aria-haspopup', 'listbox'], ['aria-expanded', 'false']]) screens.setAttribute(k, v)
 const label = h('span', { className: 'cut soft' })
-const percent = h('button', { className: 'percent', title: 'Zoom to fit', onclick: () => { zoomed = 'fit'; layout() } })
+const percent = h('button', { className: 'percent', title: 'Zoom', onclick: () => openList({
+  anchor: percent, label: 'Zoom', value: String(zoomed), rows: ZOOMS, up: true,
+  pick: (v) => { zoomed = v === 'fit' || v === 'width' || v === 'height' ? v : +v; layout() },
+  typed: { value: String(Math.round(zoom() * 100)), unit: '%', label: 'Zoom in percent', pick: (text) => {
+    const n = parseFloat(text.replace(',', '.')) / 100
+    if (!(n > 0)) return false
+    zoomed = Math.max(LEAST, Math.min(MOST, n))
+    layout()
+    return true
+  } },
+}) })
+percent.setAttribute('aria-haspopup', 'dialog')
+percent.setAttribute('aria-expanded', 'false')
 const drawer = icon('sliders', 'Hardware', () => { kept.drawer = !kept.drawer; keep(); draw() })
-const wall = h('button', { className: 'wall', title: 'Wallpaper', onclick: () => { walls.hidden = !walls.hidden; if (!walls.hidden) drawWalls() } })
+const wall = h('button', { className: 'wall', title: 'Wallpaper', onclick: () => { const on = !!walls.hidden || walls.inert; if (on) drawWalls(); show(walls, on) } })
 wall.setAttribute('aria-label', 'Wallpaper')
 const walls = h('div', { className: 'walls', hidden: true, role: 'dialog', ariaLabel: 'Wallpaper' })
-addEventListener('pointerdown', (e) => { if (!walls.contains(e.target as Node) && !wall.contains(e.target as Node)) walls.hidden = true }, true)
-addEventListener('keydown', (e) => { if (e.key === 'Escape') walls.hidden = true })
-const bar = h('header', {}, h('div', { className: 'seg', role: 'group' }, ...scopes), screens, label, h('span', { className: 'grow' }), wall, drawer)
+addEventListener('pointerdown', (e) => { if (!walls.contains(e.target as Node) && !wall.contains(e.target as Node)) show(walls, false) }, true)
+addEventListener('keydown', (e) => { if (e.key === 'Escape') show(walls, false) })
+const scope = h('div', { className: 'seg', role: 'group' }, ...scopes)
+const scopePill = pill(scope)
+const bar = h('header', {}, scope, screens, label, h('span', { className: 'grow' }), wall, drawer)
 const float = h('div', { className: 'float' }, icon('minus', 'Zoom out', () => step(-1)), percent, icon('plus', 'Zoom in', () => step(1)), h('i'), icon('camera', 'Save a picture', picture), icon('reload', 'Reload', () => { good = null; render() }))
 const frame = h('div', { className: 'frame' })
 const stage = h('main', {}, frame)
 const cover = h('div', { className: 'cover', role: 'status' }, 'Starting the preview')
 const note = h('button', { className: 'note', hidden: true })
-const panel = h('aside', { ariaLabel: 'Hardware' })
-document.getElementById('app')!.append(bar, h('div', { className: 'body' }, h('div', { className: 'view' }, stage, float, cover, note), panel), walls)
+const panel = h('div', { className: 'hardware' })
+const side = h('aside', { ariaLabel: 'Hardware' }, panel)
+const slide = slider(side, (on) => { if (!on) release() })
+document.getElementById('app')!.append(bar, h('div', { className: 'body' }, h('div', { className: 'view' }, stage, float, cover, note), side), walls)
 
 // ---- hardware
 
@@ -92,6 +120,16 @@ const GROUPS: { title: string; on?: Key; fields: Field[] }[] = [
   { title: 'System', fields: [['range', 'cpu', 'Processor'], ['range', 'memory', 'Memory'], ['toggle', 'trayIcons', 'Tray icons']] },
 ]
 const refreshers = new Map<Key, () => void>()
+const workspaces = h('div', { className: 'seg wide', role: 'group' }, ...[1, 2, 3, 4, 5].map((n) => {
+  const b = h('button', { onclick: () => setHardware({ workspace: n }) }, String(n))
+  const before = refreshers.get('workspace')
+  refreshers.set('workspace', () => { before?.(); b.setAttribute('aria-pressed', String(kept.hardware.workspace === n)) })
+  return b
+}))
+{
+  const place = pill(workspaces), mark = refreshers.get('workspace')!
+  refreshers.set('workspace', () => { mark(); place() })
+}
 function setHardware(change: Partial<typeof HARDWARE>) {
   Object.assign(kept.hardware, change)
   keep()
@@ -121,12 +159,7 @@ panel.append(
     }
     return h('section', {}, head, fields)
   }),
-  h('section', {}, h('h2', {}, 'Workspace'), h('div', { className: 'seg wide', role: 'group' }, ...[1, 2, 3, 4, 5].map((n) => {
-    const b = h('button', { onclick: () => setHardware({ workspace: n }) }, String(n))
-    const before = refreshers.get('workspace')
-    refreshers.set('workspace', () => { before?.(); b.setAttribute('aria-pressed', String(kept.hardware.workspace === n)) })
-    return b
-  }))),
+  h('section', {}, h('h2', {}, 'Workspace'), workspaces),
   h('section', {}, h('div', { className: 'chips' },
     h('button', { className: 'plain', onclick: () => setHardware({ hasBattery: true, battery: 4, charging: false }) }, 'Low battery'),
     h('button', { className: 'plain', onclick: () => setHardware({ hasPlayer: true, title: 'A very long track title that keeps going well past the edge', artist: 'An artist with an equally long name' }) }, 'Long title'),
@@ -175,7 +208,7 @@ function drawWalls() {
     return b
   }
   walls.replaceChildren(...NAMES.map((n) => choice(n, n[0].toUpperCase() + n.slice(1), `center / cover url("${SMALL[n]}")`)), ...(ownUrl ? [choice('own', 'Your picture', `center / cover url("${ownUrl}")`)] : []), choice('', 'Plain color', wallpaper),
-    h('button', { className: 'plain', onclick: () => { walls.hidden = true; send({ type: 'choose' }) } }, 'Choose…'))
+    h('button', { className: 'plain', onclick: () => { show(walls, false); send({ type: 'choose' }) } }, 'Choose…'))
 }
 
 // ---- drawing
@@ -193,19 +226,48 @@ function backdrop(): string {
 let back = backdrop()
 new MutationObserver(() => { back = backdrop(); configure() }).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-vscode-theme-id'] })
 
+/** Counts the space under scrollbars too. Otherwise one that comes and goes would change the zoom it depends on. */
+const room = () => ({ w: stage.offsetWidth, h: stage.offsetHeight - (isShell() ? 48 : 0) })
 function zoom(): number {
-  if (zoomed !== 'fit') return zoomed
-  const { clientWidth: w, clientHeight: t } = stage
+  const { w, h: t } = room(), shell = isShell()
   const [sw, sh] = kept.screen.split('x').map(Number)
-  return Math.max(0.05, isShell() ? Math.min(1, (w - 40) / sw, (t - 88) / sh) : size.w ? Math.max(0.25, Math.min(1.5, (w - 48) / size.w, (t - 120) / size.h)) : 1)
+  const across = shell ? (w - 40) / sw : (w - 48) / size.w, down = shell ? (t - 40) / sh : (t - 120) / size.h
+  const n = typeof zoomed === 'number' ? zoomed : !shell && !size.w ? 1 : zoomed === 'width' ? across : zoomed === 'height' ? down
+    : shell ? Math.min(1, across, down) : Math.max(0.25, Math.min(1.5, across, down))
+  // Graphics cards refuse pictures much larger than this.
+  return Math.max(LEAST, Math.min(shell ? Math.min(MOST, 8000 / Math.max(sw, sh) / devicePixelRatio) : MOST, n))
 }
 function step(dir: 1 | -1) {
   const z = zoom()
-  zoomed = (dir > 0 ? STEPS.find((s) => s > z + 0.01) : [...STEPS].reverse().find((s) => s < z - 0.01)) ?? z
+  zoomed = (dir > 0 ? STEPS.find((s) => s > z + 0.01) : STEPS.findLast((s) => s < z - 0.01)) ?? z
+  layout()
+}
+// Pinching on a trackpad arrives as a wheel with Ctrl held.
+stage.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey && !e.metaKey) return
+  e.preventDefault()
+  zoomed = Math.max(LEAST, Math.min(MOST, zoom() * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 240)))
+  layout()
+}, { passive: false })
+
+/** What was last drawn: the zoom and the space it was drawn for. */
+let drawn = { z: 1, w: 0, h: 0 }
+/** While the drawer moves, the last picture is stretched to fit. Drawing the QML at every step would drop frames. */
+function hold() {
+  stage.classList.add('held')
+  const now = room()
+  if (isShell()) frame.style.scale = String(zoom() / drawn.z)
+  else Object.assign(frame.style, { width: `${drawn.w}px`, height: `${drawn.h}px`, translate: `${(now.w - drawn.w) / 2}px ${(now.h - drawn.h) / 2}px` })
+}
+function release() {
+  if (!stage.classList.contains('held')) return
+  stage.classList.remove('held')
+  frame.style.scale = frame.style.translate = ''
   layout()
 }
 function layout() {
   const z = zoom()
+  drawn = { z, ...room() }
   const [sw, sh] = kept.screen.split('x').map(Number)
   const shell = isShell()
   stage.classList.toggle('fill', !shell)
@@ -223,10 +285,11 @@ function draw() {
   scopes[0].hidden = !('shell.qml' in files)
   scopes.forEach((b, n) => b.setAttribute('aria-pressed', String((n === 0) === shell)))
   screens.hidden = !shell
-  screens.value = kept.screen
+  scopePill()
+  screens.innerHTML = `${outline(kept.screen)}<span>${sizeName(kept.screen)}</span>${CHEVRON}`
   label.hidden = shell
   label.textContent = `${entry().replace(/^.*\//, '')}${size.w ? `  ${size.w} × ${size.h}` : ''}`
-  panel.hidden = !kept.drawer
+  slide(kept.drawer)
   drawer.setAttribute('aria-pressed', String(kept.drawer))
   layout()
 }
@@ -249,15 +312,15 @@ const configure = () => { if (live) started?.setConfig(config()) }
 
 function render(quiet = false) {
   if (!quiet) { run = { files: { ...files }, entry: entry(), quiet }; problems = [] } else run = { ...run, quiet }
-  if (!entry()) { cover.hidden = false; cover.textContent = 'Open a QML file to preview it.'; return }
+  if (!entry()) { show(cover, true); cover.textContent = 'Open a QML file to preview it.'; return }
   const from = quiet ? good!.files : run.files
-  engine.then((e) => e.render(from, config())).catch((e) => { cover.hidden = false; cover.textContent = `The preview couldn’t start. ${e instanceof Error ? e.message : e}` })
+  engine.then((e) => e.render(from, config())).catch((e) => { show(cover, true); cover.textContent = `The preview couldn’t start. ${e instanceof Error ? e.message : e}` })
 }
 
 function report(stale = false) {
   send({ type: 'problems', list: problems })
   const first = problems.find((p) => !/^Type \w+ unavailable/.test(p.message)) ?? problems[0]
-  note.hidden = !first
+  show(note, !!first)
   if (first) {
     note.replaceChildren(h('span', {}, first.message), h('small', {}, `${first.path}:${first.line}${stale ? ' · last working version shown' : ''}`))
     note.onclick = () => send({ type: 'goto', problem: first })
@@ -269,7 +332,7 @@ function onEvent(e: EngineEvent) {
   if (e.kind === 'progress') { if (!live && e.percent < 100) cover.textContent = `Starting the preview  ${e.percent}%` }
   else if (e.kind === 'loaded') {
     live = true
-    cover.hidden = true
+    show(cover, false, 200)
     size = { w: e.width, h: e.height }
     if (!mine.quiet) {
       good = { files: mine.files, entry: mine.entry }
@@ -279,7 +342,7 @@ function onEvent(e: EngineEvent) {
     draw()
   } else if (e.kind === 'failed') {
     live = true
-    cover.hidden = true
+    show(cover, false, 200)
     if (mine.quiet) return
     setTimeout(() => {
       if (run !== mine) return
@@ -305,7 +368,7 @@ function picture() {
 
 addEventListener('pointerdown', () => { if (focus) { focus = false; configure() } })
 addEventListener('blur', () => setTimeout(() => { if (!document.hasFocus() && focus) { focus = false; configure() } }))
-new ResizeObserver(() => { if (Object.keys(files).length) layout() }).observe(stage)
+new ResizeObserver(() => { if (Object.keys(files).length) side.classList.contains('gliding') ? hold() : layout() }).observe(stage)
 
 addEventListener('message', ({ data: m }: MessageEvent<ToPage>) => {
   if (m.type === 'open') {

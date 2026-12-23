@@ -1,6 +1,20 @@
 :root { --line: var(--vscode-panel-border, var(--vscode-widget-border, #8884)); --field: var(--vscode-input-background); --on: var(--vscode-button-background); --soft: var(--vscode-descriptionForeground); --hover: var(--vscode-toolbar-hoverBackground, #8882); }
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
+:root { --ease: cubic-bezier(0.25, 0.7, 0.2, 1); }
+@keyframes appear { from { opacity: 0; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.pill { --quick: 0.16s; --slow: 0.3s; position: absolute; z-index: 0; pointer-events: none; transition: top, right, bottom, left, opacity; transition-timing-function: var(--ease); }
+.pill.off { opacity: 0; }
+.note, .cover { animation: appear 0.16s ease-out; }
+.walls { animation: drop 0.14s var(--ease); }
+.icon, .percent, .plain, .wall { transition: background-color 0.12s, scale 0.12s; }
+.icon:active, .percent:active, .plain:active, .wall:active { scale: 0.96; }
+main.held { overflow: hidden; place-content: center; }
+main.held .frame { will-change: scale, translate; }
+aside.gliding { overflow: hidden; }
+input[type='range'], label:has(input[type='checkbox']) { cursor: pointer; }
 html, body, #app { height: 100%; margin: 0; padding: 0; }
 body { font: var(--vscode-font-size, 13px)/1.4 var(--vscode-font-family, system-ui); color: var(--vscode-foreground); background: var(--vscode-editor-background); overflow: hidden; }
 #app { display: flex; flex-direction: column; }
@@ -13,16 +27,32 @@ svg { display: block; }
 .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 header { flex: none; height: 36px; padding: 0 8px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); overflow: hidden; }
 header .seg { margin-right: 4px; }
-.seg { flex: none; display: inline-flex; padding: 2px; border-radius: 5px; background: var(--field); }
-.seg button { height: 22px; padding: 0 9px; border-radius: 3px; color: var(--soft); text-align: center; }
+.seg { position: relative; flex: none; display: inline-flex; padding: 2px; border-radius: 5px; background: var(--field); }
+.seg button { position: relative; z-index: 1; transition: color 0.12s; height: 22px; padding: 0 9px; border-radius: 3px; color: var(--soft); text-align: center; }
 .seg button:hover { color: var(--vscode-foreground); }
-.seg button[aria-pressed='true'] { background: var(--vscode-button-secondaryBackground, #8884); color: var(--vscode-button-secondaryForeground, inherit); }
+.seg button[aria-pressed='true'] { color: var(--vscode-foreground); }
+.seg .pill { border-radius: 3px; background: color-mix(in srgb, var(--vscode-foreground) 17%, transparent); }
 .seg.wide { display: grid; grid-template-columns: repeat(5, 1fr); }
 .icon { flex: none; width: 24px; height: 24px; border-radius: 5px; display: grid; place-items: center; }
 .icon:hover, .percent:hover { background: var(--hover); }
 .icon[aria-pressed='true'] { background: var(--vscode-toolbar-activeBackground, var(--hover)); }
 .percent { min-width: 42px; height: 24px; border-radius: 5px; }
-select { height: 24px; padding: 0 4px; border-radius: 4px; border: 1px solid var(--vscode-dropdown-border, transparent); background: var(--vscode-dropdown-background); color: var(--vscode-dropdown-foreground); }
+.select { flex: none; height: 26px; padding: 0 5px 0 6px; border-radius: 5px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-variant-numeric: tabular-nums; transition: background-color 0.12s; }
+.select:hover, .select[aria-expanded='true'], .percent[aria-expanded='true'] { background: var(--hover); }
+.select > svg { color: var(--soft); }
+.select > svg:last-child { transition: rotate 0.18s var(--ease); }
+.select[aria-expanded='true'] > svg:last-child { rotate: 180deg; }
+.list { position: fixed; z-index: 9; outline: none; padding: 4px; border-radius: 7px; color: var(--vscode-menu-foreground, var(--vscode-foreground)); background: var(--vscode-menu-background, var(--vscode-editorWidget-background)); box-shadow: 0 0 0 1px var(--line), 0 8px 26px rgba(0, 0, 0, 0.35); font-variant-numeric: tabular-nums; animation: drop 0.14s var(--ease); }
+.list.up { width: 160px; animation-name: rise; }
+.list .rows { position: relative; }
+.list .rows > div { position: relative; z-index: 1; height: 27px; padding: 0 8px; border-radius: 4px; display: flex; align-items: center; gap: 9px; white-space: nowrap; cursor: pointer; }
+.list .rows > div > svg:first-child { color: var(--soft); }
+.list .rows > div[data-on], .list .rows > div[data-on] > svg { color: var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground)); }
+.list .pill { --quick: 0.07s; --slow: 0.13s; border-radius: 4px; background: var(--vscode-menu-selectionBackground, var(--vscode-list-activeSelectionBackground)); }
+.list .after { margin-top: 9px; }
+.list .after::before { content: ''; position: absolute; left: 4px; right: 4px; top: -5px; height: 1px; background: var(--line); }
+.typed { position: relative; display: flex !important; margin-bottom: 4px; color: var(--soft); }
+.typed input[type='text'] { height: 28px; padding-right: 24px; margin-right: -22px; }
 .body { flex: 1; min-height: 0; display: flex; }
 .view { flex: 1; position: relative; display: flex; }
 main { flex: 1; overflow: auto; display: grid; place-content: safe center; padding-bottom: 48px; background: radial-gradient(color-mix(in srgb, var(--vscode-foreground) 13%, transparent) 1px, transparent 1px) 0 0 / 22px 22px; }
@@ -33,7 +63,8 @@ main:not(.fill) .frame { border-radius: 9px; overflow: hidden; box-shadow: 0 0 0
 .note { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 3; display: grid; gap: 1px; padding: 8px 11px; text-align: left; border-radius: 6px; background: var(--vscode-editorWidget-background); box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgba(0, 0, 0, 0.25); }
 .note span { color: var(--vscode-errorForeground); }
 .note small { font-size: 0.92em; color: var(--soft); }
-aside { flex: none; width: 230px; overflow: auto; border-left: 1px solid var(--line); background: var(--vscode-sideBar-background); }
+aside { flex: none; display: flex; }
+.hardware { flex: none; width: 230px; overflow: auto; border-left: 1px solid var(--line); background: var(--vscode-sideBar-background); }
 section { padding: 10px 12px 12px; border-bottom: 1px solid var(--line); }
 h2 { margin: 0 0 6px; height: 20px; font-size: inherit; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
 label { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; min-height: 28px; }
@@ -56,3 +87,5 @@ input[type='checkbox']:checked::after { translate: 12px 0; }
 .walls { position: absolute; right: 8px; top: 42px; z-index: 5; width: 276px; padding: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-radius: 8px; background: var(--vscode-editorWidget-background); box-shadow: 0 0 0 1px var(--line), 0 8px 26px rgba(0, 0, 0, 0.35); }
 .walls button { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 6px; text-align: center; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.4); }
 .walls button[aria-pressed='true'] { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+body.vscode-reduce-motion :is(*, *::before, *::after) { transition: none !important; animation: none !important; }

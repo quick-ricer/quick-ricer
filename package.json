@@ -2,7 +2,7 @@
   "name": "quick-ricer",
   "displayName": "quick-ricer",
   "description": "Live preview for Quickshell widgets and shells, beside your QML.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "shrey715",
   "license": "GPL-3.0-only",
   "private": true,

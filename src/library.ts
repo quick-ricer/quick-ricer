@@ -55,8 +55,13 @@ header { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; ma
 input { width: 260px; height: 28px; box-sizing: border-box; padding: 0 8px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); border-radius: 4px; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
 :focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
-nav button { height: 26px; padding: 0 10px; border-radius: 13px; opacity: 0.8; }
-nav button[aria-pressed=true] { background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); opacity: 1; }
+nav { position: relative; }
+nav button { position: relative; z-index: 1; height: 26px; padding: 0 10px; border-radius: 13px; opacity: 0.8; transition: color 0.12s, opacity 0.12s; }
+nav button:hover { opacity: 1; }
+nav button[aria-pressed=true] { color: var(--vscode-foreground); opacity: 1; }
+nav i { position: absolute; border-radius: 13px; background: color-mix(in srgb, var(--vscode-foreground) 17%, transparent); transition: left, right; transition-timing-function: cubic-bezier(0.25, 0.7, 0.2, 1); }
+@keyframes appear { from { opacity: 0; } }
+section { animation: appear 0.16s ease-out; }
 main { display: grid; gap: 28px; max-width: 1200px; }
 h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
 section > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px 16px; }
@@ -68,15 +73,26 @@ section button:hover img { scale: 1.04; }
 b { font-weight: 600; }
 small { font-size: 12px; color: var(--vscode-descriptionForeground); }
 [hidden] { display: none; }
+body.vscode-reduce-motion * { animation: none !important; transition: none !important; }
 </style></head><body>
-<header><input type="search" placeholder="Search ${list.length} widgets" aria-label="Search widgets"><nav>${['', ...KINDS].map((k) => `<button data-filter="${k}" aria-pressed="${!k}">${TITLES[k]}</button>`).join('')}</nav></header>
+<header><input type="search" placeholder="Search ${list.length} widgets" aria-label="Search widgets"><nav>${['', ...KINDS].map((k) => `<button data-filter="${k}" aria-pressed="${!k}">${TITLES[k]}</button>`).join('')}<i aria-hidden="true"></i></nav></header>
 <main>${cards}</main>
 <script nonce="${nonce}">
 const api = acquireVsCodeApi(), search = document.querySelector('input'), groups = [...document.querySelectorAll('section')], cards = [...document.querySelectorAll('section button')], tabs = [...document.querySelectorAll('nav button')]
 let kind = ''
 const show = () => { cards.forEach((c) => (c.hidden = !c.dataset.text.includes(search.value.trim().toLowerCase()))); groups.forEach((g) => (g.hidden = (kind && g.dataset.kind !== kind) || !g.querySelector('button:not([hidden])'))) }
 search.oninput = show
-tabs.forEach((t) => (t.onclick = () => { kind = t.dataset.filter; tabs.forEach((x) => x.setAttribute('aria-pressed', x === t)); show() }))
+tabs.forEach((t) => (t.onclick = () => { kind = t.dataset.filter; tabs.forEach((x) => x.setAttribute('aria-pressed', x === t)); show(); place(true) }))
+// The edge in front moves faster than the one behind, so the highlight stretches on the way.
+const nav = document.querySelector('nav'), mark = nav.querySelector('i')
+let was = 0
+function place(glide) {
+  const on = nav.querySelector('[aria-pressed=true]'), x = on.offsetLeft
+  mark.style.transitionDuration = !glide ? '0s' : x > was ? '0.3s, 0.16s' : '0.16s, 0.3s'
+  Object.assign(mark.style, { top: on.offsetTop + 'px', height: on.offsetHeight + 'px', left: x + 'px', right: nav.clientWidth - x - on.offsetWidth + 'px' })
+  was = x
+}
+new ResizeObserver(() => place(false)).observe(nav)
 cards.forEach((c) => (c.onclick = () => api.postMessage(c.dataset.id)))
 // Pictures are drawn at double size.
 document.querySelectorAll('img').forEach((i) => { const fit = () => (i.style.width = i.naturalWidth / 2 + 'px'); i.complete ? fit() : (i.onload = fit) })

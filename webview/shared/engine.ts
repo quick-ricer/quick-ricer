@@ -22,6 +22,8 @@ const RUNTIME = Object.fromEntries(
 // Resolved from this script, so the app works from any folder it is hosted in.
 const here = import.meta.url
 const WASM = new URL('../qml-runtime/', here).href
+/** The large files behind the preview, for fetching them ahead of time. */
+export const DOWNLOADS = ['qtloader.js', 'qml_engine.js', 'qml_engine.wasm'].map((file) => WASM + file)
 
 const BINARY = import.meta.glob<string>('../runtime/**/*.{otf,png}', { query: '?url', import: 'default', eager: true })
 let binaries: Promise<Files> | undefined
@@ -204,6 +206,18 @@ export class Engine {
     }
   }
 
+  private paused = false
+  private parked = new Map<number, FrameRequestCallback>()
+  private ask: ((run: FrameRequestCallback) => number) | undefined
+  /** Stops drawing while nobody can see the preview. The last picture stays, and the QML keeps its state. */
+  pause(on: boolean) {
+    this.paused = on
+    if (on) return
+    const waiting = [...this.parked.values()]
+    this.parked.clear()
+    for (const run of waiting) this.ask?.(run)
+  }
+
   destroy() {
     this.generation++
     this.runtime = null
@@ -214,6 +228,15 @@ export class Engine {
   private listen() {
     const win = this.container.querySelector('iframe')?.contentWindow as (Window & typeof globalThis) | null | undefined
     if (!win) return
+    const cancel = win.cancelAnimationFrame.bind(win)
+    this.ask = win.requestAnimationFrame.bind(win)
+    let last = 0
+    win.requestAnimationFrame = (run) => {
+      if (!this.paused) return this.ask!(run)
+      this.parked.set(--last, run)
+      return last
+    }
+    win.cancelAnimationFrame = (id) => { if (!this.parked.delete(id)) cancel(id) }
     win.addEventListener('pointerdown', () => this.emit({ kind: 'touched' }), true)
     // Shortcuts keep working after a click inside the preview.
     win.addEventListener('keydown', (e) => {

@@ -31,8 +31,8 @@ Commands your config tries to run are never run. They are listed in the quick-ri
 
 ```sh
 npm install
-npm run package                                      # makes quick-ricer-0.1.0.vsix
-code --install-extension quick-ricer-0.1.0.vsix
+npm run package                                      # makes quick-ricer-0.1.1.vsix
+code --install-extension quick-ricer-0.1.1.vsix
 ```
 
 `webview/shared`, `webview/runtime`, `webview/library` and `webview/wallpapers` are copied from the [web app](https://github.com/quick-ricer/quick-ricer) with `npm run sync -- ../quick-ricer/web`. Change them there.
