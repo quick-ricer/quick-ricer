@@ -1,3 +1,0 @@
-module Bridge
-singleton Bridge 1.0 Bridge.qml
-ObjectModel 1.0 ObjectModel.qml

@@ -1,0 +1,15 @@
+/*
+!/package.json
+!/package-lock.json
+!/web
+!/runtime
+!/wallpapers
+!/library
+/library/*
+!/library/widgets
+!/vscode
+/vscode/*
+!/vscode/package.json
+node_modules
+dist
+.env*

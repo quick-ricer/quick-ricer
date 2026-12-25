@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIDGETS = ROOT / "widgets"
+SANDBOX = ROOT.parent / "mcp/src/quick_ricer_mcp/sandbox.py"
 IMPORT = re.compile(r"^\s*import\s+(Quickshell[\w.]*)", re.M)
 ARGV = re.compile(r"(?:execDetached\s*\(\s*|command\s*:\s*)(?:\{\s*command\s*:\s*)?\[(.*?)\]", re.S)
 RUNS = re.compile(r"\bexecDetached\s*\(|\bProcess\s*\{|\bstartDetached\s*\(")
@@ -79,7 +80,7 @@ def run(folder, data, empty=False, out=""):
             "out": pictures,
         }
         try:
-            done = subprocess.run([sys.executable, str(ROOT / "sandbox/sandbox.py")], input=json.dumps(request), capture_output=True, text=True, timeout=60)
+            done = subprocess.run([sys.executable, str(SANDBOX)], input=json.dumps(request), capture_output=True, text=True, timeout=60)
             answer = json.loads(done.stdout.splitlines()[-1])
         except subprocess.TimeoutExpired:
             return ["did not finish loading in 60 seconds"]

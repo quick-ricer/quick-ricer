@@ -1,5 +1,5 @@
 import type { Data, Problem, ToExtension, ToPage } from '../src/protocol'
-import { Engine, type Config, type EngineEvent } from './shared/engine'
+import { Engine, type Config, type EngineEvent } from '../../web/src/engine'
 import { ICONS } from './icons'
 import { drawer as slider, openList, pill, show } from './motion'
 import './style.css'
@@ -18,8 +18,8 @@ const ZOOMS = [{ value: 'fit', label: 'Fit' }, { value: 'width', label: 'Fit wid
 type Files = Record<string, Data>
 
 const strip = (all: Record<string, string>) => Object.fromEntries(Object.entries(all).map(([k, v]) => [k.replace(/^.*\/|\.jpg$/g, ''), v]))
-const PICTURES = strip(import.meta.glob<string>('./wallpapers/*.jpg', { query: '?url', import: 'default', eager: true }))
-const SMALL = strip(import.meta.glob<string>('./wallpapers/small/*.jpg', { query: '?url', import: 'default', eager: true }))
+const PICTURES = strip(import.meta.glob<string>('../../wallpapers/*.jpg', { query: '?url', import: 'default', eager: true }))
+const SMALL = strip(import.meta.glob<string>('../../wallpapers/small/*.jpg', { query: '?url', import: 'default', eager: true }))
 const NAMES = ['dunes', 'harbor', 'paper', 'night', 'moss', 'slate']
 
 const kept = { picture: 'dunes', scope: 'shell' as 'shell' | 'file', screen: SCREENS[0], drawer: false, hardware: { ...HARDWARE }, ...api.getState() }

@@ -16,7 +16,7 @@ export type EngineEvent =
   | { kind: 'shot'; png: Uint8Array | null }
 
 const RUNTIME = Object.fromEntries(
-  Object.entries(import.meta.glob<string>(['../runtime/**/*.qml', '../runtime/**/qmldir'], { query: '?raw', import: 'default', eager: true })).map(([k, v]) => [k.replace('../runtime/', ''), v]),
+  Object.entries(import.meta.glob<string>(['../../runtime/**/*.qml', '../../runtime/**/qmldir'], { query: '?raw', import: 'default', eager: true })).map(([k, v]) => [k.replace('../../runtime/', ''), v]),
 )
 
 // Resolved from this script, so the app works from any folder it is hosted in.
@@ -25,11 +25,11 @@ const WASM = new URL('../qml-runtime/', here).href
 /** The large files behind the preview, for fetching them ahead of time. */
 export const DOWNLOADS = ['qtloader.js', 'qml_engine.js', 'qml_engine.wasm'].map((file) => WASM + file)
 
-const BINARY = import.meta.glob<string>('../runtime/**/*.{otf,png}', { query: '?url', import: 'default', eager: true })
+const BINARY = import.meta.glob<string>('../../runtime/**/*.{otf,png}', { query: '?url', import: 'default', eager: true })
 let binaries: Promise<Files> | undefined
 const loadBinaries = () =>
   (binaries ??= (Promise.all(
-    Object.entries(BINARY).map(async ([path, url]) => [path.replace('../runtime/', ''), new Uint8Array(await (await fetch(url)).arrayBuffer())] as const),
+    Object.entries(BINARY).map(async ([path, url]) => [path.replace('../../runtime/', ''), new Uint8Array(await (await fetch(url)).arrayBuffer())] as const),
   ).then(Object.fromEntries, () => ({}) as Files)) as Promise<Files>)
 
 const isSingleton = (text: unknown) => typeof text === 'string' && /^\s*pragma\s+Singleton/m.test(text)

@@ -14,7 +14,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-RUNTIME = Path(__file__).resolve().parent / "runtime"
+HERE = Path(__file__).resolve().parent
+RUNTIME = next(p for p in (HERE / "runtime", HERE.parents[2] / "runtime") if p.is_dir())
 HOST = "Host.qml"
 
 

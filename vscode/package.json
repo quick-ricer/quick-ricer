@@ -2,15 +2,16 @@
   "name": "quick-ricer",
   "displayName": "quick-ricer: Quickshell preview",
   "description": "Live preview for Quickshell (QML) widgets and shells, beside your code. No Quickshell, Hyprland or Linux needed.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "publisher": "shrey715",
   "license": "GPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "https://github.com/quick-ricer/vscode.git"
+    "url": "https://github.com/shrey715/quick-ricer.git",
+    "directory": "vscode"
   },
   "bugs": {
-    "url": "https://github.com/quick-ricer/vscode/issues"
+    "url": "https://github.com/shrey715/quick-ricer/issues"
   },
   "homepage": "https://quick-ricer.vercel.app",
   "pricing": "Free",
@@ -68,11 +69,6 @@
         "title": "Open preview",
         "category": "quick-ricer",
         "icon": "$(open-preview)"
-      },
-      {
-        "command": "quickRicer.library",
-        "title": "Open widget library",
-        "category": "quick-ricer"
       },
       {
         "command": "quickRicer.picture",
@@ -165,8 +161,7 @@
   "scripts": {
     "check": "tsc --noEmit",
     "build": "npm run check && vite build && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --minify --outfile=dist/extension.js",
-    "package": "npm run build && vsce package --no-dependencies",
-    "sync": "node tools/sync.mjs"
+    "package": "npm run build && vsce package --no-dependencies --baseContentUrl https://github.com/shrey715/quick-ricer/blob/main/vscode --baseImagesUrl https://github.com/shrey715/quick-ricer/raw/main/vscode"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

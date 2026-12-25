@@ -1,5 +1,4 @@
 import * as vscode from 'vscode'
-import { openLibrary } from './library'
 import type { Data, Problem, ToExtension, ToPage } from './protocol'
 
 const TEXT = /\.(qml|js|mjs|json|conf|txt)$|(^|\/)qmldir$/i
@@ -237,7 +236,6 @@ export function activate(context: vscode.ExtensionContext) {
     log,
     problems,
     vscode.commands.registerCommand('quickRicer.preview', preview),
-    vscode.commands.registerCommand('quickRicer.library', () => openLibrary(context, preview)),
     vscode.commands.registerCommand('quickRicer.picture', () => Preview.current?.post({ type: 'picture' })),
     vscode.commands.registerCommand('quickRicer.reload', () => Preview.current?.post({ type: 'reload' })),
     vscode.commands.registerCommand('quickRicer.wallpaper', () => Preview.current?.choose()),

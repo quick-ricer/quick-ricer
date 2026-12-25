@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import re
 from functools import cache
-from pathlib import Path
 
-RUNTIME = Path(__file__).resolve().parent / "runtime" / "Quickshell"
+from . import shared
+
+RUNTIME = shared("runtime", "runtime") / "Quickshell"
 HIDDEN = {"Bridge", "Machine", "WindowEdges", "WindowMargins"}
 INTERNAL = {"wide", "tall", "bar", "above", "below", "content", "player", "adapter", "headphones", "wifi", "current", "other", "sink", "source", "focusedName", "usingLua", "tracker", "component", "regions", "actions_"}
 # Names the preview changes, or that plain QML can't declare.

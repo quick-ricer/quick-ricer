@@ -7,9 +7,9 @@ import { drop, loadAll, put, remember, remembered, removeFrom, writeTo } from '.
 const strip = (glob: Record<string, string>, prefix: string) => Object.fromEntries(Object.entries(glob).map(([k, v]) => [k.replace(prefix, ''), v]))
 const SAMPLE_FILES = strip(import.meta.glob<string>('../samples/**/*.qml', { query: '?raw', import: 'default', eager: true }), '../samples/')
 export const sample = (name: string): Files => Object.fromEntries(Object.entries(SAMPLE_FILES).filter(([path]) => path.startsWith(name + '/')).map(([path, text]) => [path.slice(name.length + 1), text]))
-const LIB_QML = strip(import.meta.glob<string>('../library/*/*.qml', { query: '?raw', import: 'default', eager: true }), '../library/')
-const LIB_META = strip(import.meta.glob<string>('../library/*/widget.json', { query: '?raw', import: 'default', eager: true }), '../library/')
-const LIB_IMG = strip(import.meta.glob<string>('../library/*/preview.png', { query: '?url', import: 'default', eager: true }), '../library/')
+const LIB_QML = strip(import.meta.glob<string>('../../library/widgets/*/*.qml', { query: '?raw', import: 'default', eager: true }), '../../library/widgets/')
+const LIB_META = strip(import.meta.glob<string>('../../library/widgets/*/widget.json', { query: '?raw', import: 'default', eager: true }), '../../library/widgets/')
+const LIB_IMG = strip(import.meta.glob<string>('../../library/widgets/*/preview.png', { query: '?url', import: 'default', eager: true }), '../../library/widgets/')
 
 export type Palette = [ground: string, ink: string, accent: string]
 export interface Widget { id: string; name: string; description: string; author: string; license: string; entry: string; kind: string; modules: string[]; compositors: string[]; commands: string[]; tags: string[]; palette: Palette; code: string; image: string }
@@ -22,8 +22,8 @@ export const LIBRARY: Widget[] = Object.entries(LIB_META).map(([path, text]) => 
 export interface Project { id: string; name: string; files: Files; saved: Files; folders: string[]; tabs: string[]; active: string; updated: number }
 
 export interface Wallpaper { id: string; name: string; small: string; url: string; data?: Blob }
-const PICTURES = strip(import.meta.glob<string>('../wallpapers/*.jpg', { query: '?url', import: 'default', eager: true }), '../wallpapers/')
-const SMALL = strip(import.meta.glob<string>('../wallpapers/small/*.jpg', { query: '?url', import: 'default', eager: true }), '../wallpapers/small/')
+const PICTURES = strip(import.meta.glob<string>('../../wallpapers/*.jpg', { query: '?url', import: 'default', eager: true }), '../../wallpapers/')
+const SMALL = strip(import.meta.glob<string>('../../wallpapers/small/*.jpg', { query: '?url', import: 'default', eager: true }), '../../wallpapers/small/')
 const BUILT_IN: Wallpaper[] = ['dunes', 'harbor', 'paper', 'night', 'moss', 'slate'].map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1), url: PICTURES[`${id}.jpg`], small: SMALL[`${id}.jpg`] }))
 
 export const HARDWARE = { hasBattery: true, battery: 68, charging: false, hasSpeakers: true, volume: 45, muted: false, hasPlayer: true, playing: true, title: 'Test track', artist: 'Test artist', workspace: 1, wifi: true, wifiName: 'Test network', bluetooth: true, profile: 1, cpu: 32, memory: 54, trayIcons: true, hasWifi: true, hasBluetooth: true, notifications: 2, sent: 0, notifyTitle: 'Test message', notifyBody: 'This is what a notification looks like.', notifyUrgent: false }

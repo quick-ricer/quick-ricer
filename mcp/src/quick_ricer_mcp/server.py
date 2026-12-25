@@ -21,10 +21,10 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, Field
 
-from . import __version__, reference
+from . import __version__, reference, shared
 
 HERE = Path(__file__).resolve().parent
-LIBRARY = HERE / "library"
+LIBRARY = shared("library", "library/widgets")
 TEXT = {".qml", ".js", ".mjs", ".json", ".txt"}
 BINARY = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif", ".ttf", ".otf"}
 MOST = 32 * 1024 * 1024
