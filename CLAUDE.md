@@ -30,7 +30,7 @@ After changing a widget, run `python library/tools/library.py render <id>` and `
 
 - Web: `npm run dev`, `npm run build`
 - Web, in a browser: `npm run preview -- --port 5198`, then `python tools/web-checks.py http://localhost:5198/` (needs Playwright). 70 checks, all passing on 2026-12-25. One 404 in the console is expected
-- Publish the web app: `vercel deploy --prod` in the top folder. It goes to quick-ricer.vercel.app and is not connected to GitHub. `.vercelignore` lists what is uploaded
+- Publish the web app: push to `main`. Vercel builds it from GitHub and puts it on quick-ricer.vercel.app. `vercel deploy --prod` in the top folder does the same by hand, and `.vercelignore` lists what that uploads
 - Typing speed: `python tools/typing-benchmark.py now`, with the same server running
 - Library: `python library/tools/library.py check`
 - Widgets in real Quickshell: `python3 tools/quickshell-check.py` (needs quickshell and kwin_wayland). It runs in an invisible KWin on its own session bus and saves pictures
