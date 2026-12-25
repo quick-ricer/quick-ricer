@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "tape-clock",
+  "name": "Tape clock",
+  "version": "0.1.0",
+  "description": "Hours on a tape that slides under a needle. Point at it to read the exact time.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "TapeClock.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "clock",
+    "time"
+  ],
+  "palette": [
+    "#23202B",
+    "#EFEAF7",
+    "#F0B14F"
+  ]
+}

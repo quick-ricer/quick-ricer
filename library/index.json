@@ -2,6 +2,34 @@
   "version": 1,
   "widgets": [
     {
+      "id": "app-dock",
+      "name": "App dock",
+      "version": "0.1.0",
+      "description": "A row of apps that swell under the pointer. Click one to open it.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "AppDock.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "apps",
+        "dock",
+        "launcher"
+      ],
+      "palette": [
+        "#1F2326",
+        "#EDF0F1",
+        "#FF9466"
+      ],
+      "path": "widgets/app-dock"
+    },
+    {
       "id": "battery-pill",
       "name": "Battery pill",
       "version": "0.1.0",
@@ -27,6 +55,63 @@
         "#8FCB9B"
       ],
       "path": "widgets/battery-pill"
+    },
+    {
+      "id": "battery-runway",
+      "name": "Battery runway",
+      "version": "0.1.0",
+      "description": "When the battery will run out or be full, with one block for each hour until then.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "BatteryRunway.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell",
+        "Quickshell.Services.UPower"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "battery",
+        "power",
+        "time"
+      ],
+      "palette": [
+        "#14241F",
+        "#E2F1EA",
+        "#5FD3A2"
+      ],
+      "path": "widgets/battery-runway"
+    },
+    {
+      "id": "buds-pill",
+      "name": "Buds pill",
+      "version": "0.1.0",
+      "description": "The charge of your Bluetooth headphones, in a ring. Click to disconnect them.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "BudsPill.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Bluetooth"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "bluetooth",
+        "headphones",
+        "battery"
+      ],
+      "palette": [
+        "#F2EDF6",
+        "#2D2636",
+        "#8A4FC4"
+      ],
+      "path": "widgets/buds-pill"
     },
     {
       "id": "clock-card",
@@ -83,6 +168,205 @@
       "path": "widgets/day-arc"
     },
     {
+      "id": "device-shelf",
+      "name": "Device shelf",
+      "version": "0.1.0",
+      "description": "Paired Bluetooth devices as tiles with their charge. Click a tile to connect it.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "DeviceShelf.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell.Bluetooth"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "bluetooth",
+        "devices",
+        "battery"
+      ],
+      "palette": [
+        "#1B1F33",
+        "#E7E9F7",
+        "#A7B4FF"
+      ],
+      "path": "widgets/device-shelf"
+    },
+    {
+      "id": "dot-battery",
+      "name": "Dot battery",
+      "version": "0.1.0",
+      "description": "Sixty dots that fill with the charge. Red when low, and running ahead while charging.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "DotBattery.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Services.UPower"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "battery",
+        "power",
+        "dot-matrix"
+      ],
+      "palette": [
+        "#0B0B0C",
+        "#F4F4F2",
+        "#F2383C"
+      ],
+      "path": "widgets/dot-battery"
+    },
+    {
+      "id": "dot-clock",
+      "name": "Dot clock",
+      "version": "0.1.0",
+      "description": "The time on a board of dots, with a red colon that beats once a second.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "DotClock.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "clock",
+        "time",
+        "dot-matrix"
+      ],
+      "palette": [
+        "#0B0B0C",
+        "#F4F4F2",
+        "#F2383C"
+      ],
+      "path": "widgets/dot-clock"
+    },
+    {
+      "id": "dot-date",
+      "name": "Dot date",
+      "version": "0.1.0",
+      "description": "The date lit up in a round field of dots, with a red dot for the day of the week.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "DotDate.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "date",
+        "calendar",
+        "dot-matrix"
+      ],
+      "palette": [
+        "#0B0B0C",
+        "#F4F4F2",
+        "#F2383C"
+      ],
+      "path": "widgets/dot-date"
+    },
+    {
+      "id": "dot-graph",
+      "name": "Dot graph",
+      "version": "0.1.0",
+      "description": "Processor history as columns of dots, with the latest in red. Read from /proc.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "DotGraph.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell.Io"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "cpu",
+        "system",
+        "dot-matrix"
+      ],
+      "palette": [
+        "#0B0B0C",
+        "#F4F4F2",
+        "#F2383C"
+      ],
+      "path": "widgets/dot-graph"
+    },
+    {
+      "id": "dot-ticker",
+      "name": "Dot ticker",
+      "version": "0.1.0",
+      "description": "What is playing on a small dot display. Long titles move along. Click to pause.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "DotTicker.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Services.Mpris"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "music",
+        "mpris",
+        "dot-matrix"
+      ],
+      "palette": [
+        "#0B0B0C",
+        "#F4F4F2",
+        "#F2383C"
+      ],
+      "path": "widgets/dot-ticker"
+    },
+    {
+      "id": "dot-toggles",
+      "name": "Dot toggles",
+      "version": "0.1.0",
+      "description": "Wi-Fi, Bluetooth and sound as round buttons with icons made of dots.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "DotToggles.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell.Bluetooth",
+        "Quickshell.Networking",
+        "Quickshell.Services.Pipewire"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "wifi",
+        "bluetooth",
+        "sound",
+        "dot-matrix"
+      ],
+      "palette": [
+        "#EDEDEA",
+        "#131313",
+        "#D2232A"
+      ],
+      "path": "widgets/dot-toggles"
+    },
+    {
       "id": "launcher",
       "name": "Launcher",
       "version": "0.1.0",
@@ -136,6 +420,37 @@
         "#E594B8"
       ],
       "path": "widgets/level-pill"
+    },
+    {
+      "id": "light-strips",
+      "name": "Light strips",
+      "version": "0.1.0",
+      "description": "Battery, sound and the minutes of the hour as strips of light around the time.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "LightStrips.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell",
+        "Quickshell.Services.Pipewire",
+        "Quickshell.Services.UPower"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "battery",
+        "sound",
+        "clock",
+        "lights"
+      ],
+      "palette": [
+        "#0B0B0C",
+        "#F4F4F2",
+        "#F2383C"
+      ],
+      "path": "widgets/light-strips"
     },
     {
       "id": "load-meter",
@@ -194,6 +509,62 @@
       "path": "widgets/media-card"
     },
     {
+      "id": "mic-light",
+      "name": "Mic light",
+      "version": "0.1.0",
+      "description": "Lights up while the microphone is on. Click to mute it.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "MicLight.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Services.Pipewire"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "microphone",
+        "mute",
+        "sound"
+      ],
+      "palette": [
+        "#2A1518",
+        "#FBE4E2",
+        "#FF7D6E"
+      ],
+      "path": "widgets/mic-light"
+    },
+    {
+      "id": "mode-switch",
+      "name": "Mode switch",
+      "version": "0.1.0",
+      "description": "Saver, balanced and performance on one switch, with a thumb that stretches as it moves.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "ModeSwitch.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Services.UPower"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "power",
+        "profile",
+        "switch"
+      ],
+      "palette": [
+        "#1C2417",
+        "#E6EEDC",
+        "#B4D65C"
+      ],
+      "path": "widgets/mode-switch"
+    },
+    {
       "id": "month-card",
       "name": "Month card",
       "version": "0.1.0",
@@ -221,6 +592,62 @@
       "path": "widgets/month-card"
     },
     {
+      "id": "moon-card",
+      "name": "Moon card",
+      "version": "0.1.0",
+      "description": "The moon as it looks tonight, and how long until it is full or new.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "MoonCard.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "moon",
+        "phase",
+        "sky"
+      ],
+      "palette": [
+        "#161A2B",
+        "#E9EAF3",
+        "#F3E3B3"
+      ],
+      "path": "widgets/moon-card"
+    },
+    {
+      "id": "network-list",
+      "name": "Network list",
+      "version": "0.1.0",
+      "description": "Wi-Fi networks nearby. Click one to join it, and type the password if it needs one.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "NetworkList.qml",
+      "kind": "panel",
+      "modules": [
+        "Quickshell.Networking"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "wifi",
+        "network",
+        "password"
+      ],
+      "palette": [
+        "#F4F6F8",
+        "#1F2930",
+        "#1F6FB5"
+      ],
+      "path": "widgets/network-list"
+    },
+    {
       "id": "notification-stack",
       "name": "Notification stack",
       "version": "0.1.0",
@@ -245,6 +672,34 @@
         "#F0B25E"
       ],
       "path": "widgets/notification-stack"
+    },
+    {
+      "id": "one-hand",
+      "name": "One hand",
+      "version": "0.1.0",
+      "description": "A whole day on one dial with a single hand. Noon is at the top.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "OneHand.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "clock",
+        "analog",
+        "time"
+      ],
+      "palette": [
+        "#F6F1E7",
+        "#2C2822",
+        "#C7402D"
+      ],
+      "path": "widgets/one-hand"
     },
     {
       "id": "pocket-pill",
@@ -342,6 +797,34 @@
       "path": "widgets/quick-tiles"
     },
     {
+      "id": "signal-stairs",
+      "name": "Signal stairs",
+      "version": "0.1.0",
+      "description": "Wi-Fi strength as four steps, with the network name. Click to turn Wi-Fi on or off.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "SignalStairs.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Networking"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "wifi",
+        "network",
+        "signal"
+      ],
+      "palette": [
+        "#12262A",
+        "#DCEEF0",
+        "#56C7C0"
+      ],
+      "path": "widgets/signal-stairs"
+    },
+    {
       "id": "spoken-clock",
       "name": "Spoken clock",
       "version": "0.1.0",
@@ -402,6 +885,59 @@
       "path": "widgets/status-beads"
     },
     {
+      "id": "tape-clock",
+      "name": "Tape clock",
+      "version": "0.1.0",
+      "description": "Hours on a tape that slides under a needle. Point at it to read the exact time.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "TapeClock.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "clock",
+        "time"
+      ],
+      "palette": [
+        "#23202B",
+        "#EFEAF7",
+        "#F0B14F"
+      ],
+      "path": "widgets/tape-clock"
+    },
+    {
+      "id": "timer-dial",
+      "name": "Timer dial",
+      "version": "0.1.0",
+      "description": "Turn the ring to set up to an hour, and click the middle to start or pause.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "TimerDial.qml",
+      "kind": "panel",
+      "modules": [],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "timer",
+        "pomodoro",
+        "countdown"
+      ],
+      "palette": [
+        "#2B1F16",
+        "#F8EBDD",
+        "#FF9D45"
+      ],
+      "path": "widgets/timer-dial"
+    },
+    {
       "id": "track-pill",
       "name": "Track pill",
       "version": "0.1.0",
@@ -429,6 +965,35 @@
       "path": "widgets/track-pill"
     },
     {
+      "id": "track-toast",
+      "name": "Track toast",
+      "version": "0.1.0",
+      "description": "Says what is playing when the song changes. Set hideAfter to make it leave on its own.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "TrackToast.qml",
+      "kind": "overlay",
+      "modules": [
+        "Quickshell.Services.Mpris",
+        "Quickshell.Widgets"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "music",
+        "mpris",
+        "song"
+      ],
+      "palette": [
+        "#FBF3E9",
+        "#33251B",
+        "#C2542B"
+      ],
+      "path": "widgets/track-toast"
+    },
+    {
       "id": "tray-drawer",
       "name": "Tray drawer",
       "version": "0.1.0",
@@ -454,6 +1019,34 @@
         "#C4552D"
       ],
       "path": "widgets/tray-drawer"
+    },
+    {
+      "id": "twin-bars",
+      "name": "Twin bars",
+      "version": "0.1.0",
+      "description": "Processor and memory growing outward from the middle, read from /proc.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "TwinBars.qml",
+      "kind": "bar",
+      "modules": [
+        "Quickshell.Io"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "cpu",
+        "memory",
+        "system"
+      ],
+      "palette": [
+        "#1A1D2E",
+        "#E4E7F7",
+        "#8E9BFF"
+      ],
+      "path": "widgets/twin-bars"
     },
     {
       "id": "volume-slider",
@@ -507,6 +1100,62 @@
         "#B9A2F2"
       ],
       "path": "widgets/workspace-track"
+    },
+    {
+      "id": "world-clocks",
+      "name": "World clocks",
+      "version": "0.1.0",
+      "description": "The time in other places, with where each one is between midnight and midnight.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "WorldClocks.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "clock",
+        "timezone",
+        "world"
+      ],
+      "palette": [
+        "#10232E",
+        "#DDEBF2",
+        "#F4B860"
+      ],
+      "path": "widgets/world-clocks"
+    },
+    {
+      "id": "year-dots",
+      "name": "Year dots",
+      "version": "0.1.0",
+      "description": "A dot for every day of the year, a row for each month, with today marked.",
+      "author": "shrey715",
+      "license": "MIT",
+      "entry": "YearDots.qml",
+      "kind": "desktop",
+      "modules": [
+        "Quickshell"
+      ],
+      "compositors": [
+        "any"
+      ],
+      "commands": [],
+      "tags": [
+        "calendar",
+        "year",
+        "date"
+      ],
+      "palette": [
+        "#EDEFE6",
+        "#2B2F25",
+        "#DB4E2B"
+      ],
+      "path": "widgets/year-dots"
     }
   ]
 }

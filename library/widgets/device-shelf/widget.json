@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "device-shelf",
+  "name": "Device shelf",
+  "version": "0.1.0",
+  "description": "Paired Bluetooth devices as tiles with their charge. Click a tile to connect it.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "DeviceShelf.qml",
+  "kind": "panel",
+  "modules": [
+    "Quickshell.Bluetooth"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "bluetooth",
+    "devices",
+    "battery"
+  ],
+  "palette": [
+    "#1B1F33",
+    "#E7E9F7",
+    "#A7B4FF"
+  ]
+}

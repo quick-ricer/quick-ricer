@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "buds-pill",
+  "name": "Buds pill",
+  "version": "0.1.0",
+  "description": "The charge of your Bluetooth headphones, in a ring. Click to disconnect them.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "BudsPill.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Bluetooth"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "bluetooth",
+    "headphones",
+    "battery"
+  ],
+  "palette": [
+    "#F2EDF6",
+    "#2D2636",
+    "#8A4FC4"
+  ]
+}

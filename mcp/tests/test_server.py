@@ -66,6 +66,14 @@ async def test_preview_reports_the_line():
     assert answer["problems"][0]["line"] == 4
 
 
+async def test_warning_from_the_loading_thread():
+    """Qt reports this one from another thread, which used to hang the preview until it was stopped."""
+    result = await call("preview", {"files": {"Bad.qml": "import QtQuick\n\nItem {\n    property real left: 3\n}\n"}})
+    answer = json.loads(text(result))
+    assert not answer["loaded"]
+    assert answer["problems"][0]["line"] == 4
+
+
 async def test_shell_with_folders():
     files = {
         "shell.qml": 'import Quickshell\nimport QtQuick\nimport qs.widgets\nShellRoot { PanelWindow { anchors { top: true; left: true; right: true } implicitHeight: 40; color: Theme.back; Counter { anchors.centerIn: parent } } }',

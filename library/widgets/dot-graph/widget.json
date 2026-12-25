@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "dot-graph",
+  "name": "Dot graph",
+  "version": "0.1.0",
+  "description": "Processor history as columns of dots, with the latest in red. Read from /proc.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "DotGraph.qml",
+  "kind": "panel",
+  "modules": [
+    "Quickshell.Io"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "cpu",
+    "system",
+    "dot-matrix"
+  ],
+  "palette": [
+    "#0B0B0C",
+    "#F4F4F2",
+    "#F2383C"
+  ]
+}

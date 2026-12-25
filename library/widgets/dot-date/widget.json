@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "dot-date",
+  "name": "Dot date",
+  "version": "0.1.0",
+  "description": "The date lit up in a round field of dots, with a red dot for the day of the week.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "DotDate.qml",
+  "kind": "desktop",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "date",
+    "calendar",
+    "dot-matrix"
+  ],
+  "palette": [
+    "#0B0B0C",
+    "#F4F4F2",
+    "#F2383C"
+  ]
+}

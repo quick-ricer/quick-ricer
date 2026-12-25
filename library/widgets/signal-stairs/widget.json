@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "signal-stairs",
+  "name": "Signal stairs",
+  "version": "0.1.0",
+  "description": "Wi-Fi strength as four steps, with the network name. Click to turn Wi-Fi on or off.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "SignalStairs.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Networking"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "wifi",
+    "network",
+    "signal"
+  ],
+  "palette": [
+    "#12262A",
+    "#DCEEF0",
+    "#56C7C0"
+  ]
+}

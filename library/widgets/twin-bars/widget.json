@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "twin-bars",
+  "name": "Twin bars",
+  "version": "0.1.0",
+  "description": "Processor and memory growing outward from the middle, read from /proc.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "TwinBars.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Io"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "cpu",
+    "memory",
+    "system"
+  ],
+  "palette": [
+    "#1A1D2E",
+    "#E4E7F7",
+    "#8E9BFF"
+  ]
+}

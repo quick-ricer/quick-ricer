@@ -104,7 +104,7 @@ def write_project(root: Path, files: dict[str, str | bytes]) -> None:
 # ---- running it
 
 def run(request: dict) -> dict:
-    from PySide6.QtCore import QEventLoop, QLocale, QObject, QPoint, QPointF, QTimer, Qt, QUrl, Slot, qInstallMessageHandler
+    from PySide6.QtCore import Q_ARG, QEventLoop, QLocale, QMetaObject, QObject, QPoint, QPointF, QTimer, Qt, QUrl, Slot, qInstallMessageHandler
     from PySide6.QtGui import QColor, QDesktopServices, QFont, QGuiApplication
     from PySide6.QtQuick import QQuickView
     from PySide6.QtTest import QTest
@@ -203,7 +203,10 @@ def run(request: dict) -> dict:
             view.setColor(QColor(0, 0, 0, 0))
         publish()
         view.resize(config["screenWidth"] if request.get("shell") else 900, config["screenHeight"] if request.get("shell") else 700)
-        view.setSource(QUrl.fromLocalFile(str(root / HOST)))
+        # Qt can warn from another thread while it loads, and on_message needs Python's lock for that.
+        # A direct call would hold the lock and wait forever, so the event loop makes the call.
+        QMetaObject.invokeMethod(view, "setSource", Qt.ConnectionType.QueuedConnection, Q_ARG(QUrl, QUrl.fromLocalFile(str(root / HOST))))
+        wait(1)
         view.setPosition(100, 100)  # the pointer rests at 0, 0 and would count as hovering
         view.show()
         view.requestActivate()

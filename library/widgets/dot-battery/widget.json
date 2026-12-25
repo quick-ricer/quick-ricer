@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "dot-battery",
+  "name": "Dot battery",
+  "version": "0.1.0",
+  "description": "Sixty dots that fill with the charge. Red when low, and running ahead while charging.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "DotBattery.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Services.UPower"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "battery",
+    "power",
+    "dot-matrix"
+  ],
+  "palette": [
+    "#0B0B0C",
+    "#F4F4F2",
+    "#F2383C"
+  ]
+}

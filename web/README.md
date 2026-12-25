@@ -47,6 +47,7 @@ The VS Code extension builds from the same `src/engine.ts`, `src/qml.ts`, `../ru
 - [CodeMirror](https://codemirror.net) by Marijn Haverbeke and contributors, [React](https://react.dev), [Zustand](https://github.com/pmndrs/zustand), [fflate](https://github.com/101arrowz/fflate) by Arjun Barrett and [Vite](https://vite.dev).
 - [Lucide](https://lucide.dev) icons.
 - Theme colors: [Catppuccin](https://catppuccin.com), [Tokyo Night](https://github.com/enkia/tokyo-night-vscode-theme) by enkia, [Monokai](https://monokai.pro) by Wimer Hazenberg, One Dark by the Atom team, [Dracula](https://draculatheme.com), [Nord](https://www.nordtheme.com) by Sven Greb, [Gruvbox](https://github.com/morhetz/gruvbox) by Pavel Pertsev, [Rosé Pine](https://rosepinetheme.com), [Everforest](https://github.com/sainnhe/everforest) by Sainnhe Park and [Solarized](https://ethanschoonover.com/solarized) by Ethan Schoonover. Some shades were adjusted so text stays readable.
+- [Nothing](https://nothing.tech), whose dot-matrix look and light strips inspired some of the widgets. None of its fonts or artwork are used.
 - [Inter](https://rsms.me/inter) by Rasmus Andersson, SIL Open Font License.
 - [JetBrains Mono](https://www.jetbrains.com/lp/mono) by JetBrains, SIL Open Font License.
 - [saneAspect](https://www.youtube.com/@saneAspect), whose Hyprland and Quickshell videos are where the idea of small pills that open up comes from. The widgets here are our own designs and code.

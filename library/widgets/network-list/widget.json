@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "network-list",
+  "name": "Network list",
+  "version": "0.1.0",
+  "description": "Wi-Fi networks nearby. Click one to join it, and type the password if it needs one.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "NetworkList.qml",
+  "kind": "panel",
+  "modules": [
+    "Quickshell.Networking"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "wifi",
+    "network",
+    "password"
+  ],
+  "palette": [
+    "#F4F6F8",
+    "#1F2930",
+    "#1F6FB5"
+  ]
+}

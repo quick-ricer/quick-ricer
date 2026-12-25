@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "one-hand",
+  "name": "One hand",
+  "version": "0.1.0",
+  "description": "A whole day on one dial with a single hand. Noon is at the top.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "OneHand.qml",
+  "kind": "desktop",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "clock",
+    "analog",
+    "time"
+  ],
+  "palette": [
+    "#F6F1E7",
+    "#2C2822",
+    "#C7402D"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "dot-ticker",
+  "name": "Dot ticker",
+  "version": "0.1.0",
+  "description": "What is playing on a small dot display. Long titles move along. Click to pause.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "DotTicker.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Services.Mpris"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "music",
+    "mpris",
+    "dot-matrix"
+  ],
+  "palette": [
+    "#0B0B0C",
+    "#F4F4F2",
+    "#F2383C"
+  ]
+}

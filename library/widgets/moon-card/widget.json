@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "moon-card",
+  "name": "Moon card",
+  "version": "0.1.0",
+  "description": "The moon as it looks tonight, and how long until it is full or new.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "MoonCard.qml",
+  "kind": "desktop",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "moon",
+    "phase",
+    "sky"
+  ],
+  "palette": [
+    "#161A2B",
+    "#E9EAF3",
+    "#F3E3B3"
+  ]
+}

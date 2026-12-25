@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "track-toast",
+  "name": "Track toast",
+  "version": "0.1.0",
+  "description": "Says what is playing when the song changes. Set hideAfter to make it leave on its own.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "TrackToast.qml",
+  "kind": "overlay",
+  "modules": [
+    "Quickshell.Services.Mpris",
+    "Quickshell.Widgets"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "music",
+    "mpris",
+    "song"
+  ],
+  "palette": [
+    "#FBF3E9",
+    "#33251B",
+    "#C2542B"
+  ]
+}

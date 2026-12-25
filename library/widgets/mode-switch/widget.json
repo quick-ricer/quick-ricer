@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "mode-switch",
+  "name": "Mode switch",
+  "version": "0.1.0",
+  "description": "Saver, balanced and performance on one switch, with a thumb that stretches as it moves.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "ModeSwitch.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Services.UPower"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "power",
+    "profile",
+    "switch"
+  ],
+  "palette": [
+    "#1C2417",
+    "#E6EEDC",
+    "#B4D65C"
+  ]
+}

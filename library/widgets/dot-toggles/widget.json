@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "dot-toggles",
+  "name": "Dot toggles",
+  "version": "0.1.0",
+  "description": "Wi-Fi, Bluetooth and sound as round buttons with icons made of dots.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "DotToggles.qml",
+  "kind": "panel",
+  "modules": [
+    "Quickshell.Bluetooth",
+    "Quickshell.Networking",
+    "Quickshell.Services.Pipewire"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "wifi",
+    "bluetooth",
+    "sound",
+    "dot-matrix"
+  ],
+  "palette": [
+    "#EDEDEA",
+    "#131313",
+    "#D2232A"
+  ]
+}

@@ -69,15 +69,31 @@ def validate(folder):
 NOTHING = {"hasBattery": False, "hasSpeakers": False, "hasPlayer": False, "hasWifi": False, "hasBluetooth": False, "hasWorkspaces": False, "trayIcons": False, "notifications": 0}
 
 
+def paint(code, palette):
+    """The widget in its own colors, which is how the library shows it."""
+    for name, color in zip(("ground", "ink", "accent"), palette):
+        code = re.sub(rf'^(    property color {name}: ")#[0-9A-Fa-f]+"', rf'\g<1>{color}"', code, count=1, flags=re.M)
+    return code
+
+
+def hurry(code):
+    """Widgets that show a history would be nearly empty in a picture, so they measure faster for it."""
+    return re.sub(r"^(    property int every: )\d+", r"\g<1>40", code, count=1, flags=re.M)
+
+
 def run(folder, data, empty=False, out=""):
     """Loads one widget with stand-in services and returns what Qt complains about."""
+    files = {p.relative_to(folder).as_posix(): paint(p.read_text(), data.get("palette", [])) for p in folder.rglob("*.qml")}
+    if out:
+        files = {path: hurry(code) for path, code in files.items()}
     with tempfile.TemporaryDirectory() as pictures:
         request = {
-            "files": {p.relative_to(folder).as_posix(): p.read_text() for p in folder.rglob("*.qml")},
+            "files": files,
             "entry": data["entry"],
             "hardware": NOTHING if empty else {"volume": 62},
             "transparent": True,
             "out": pictures,
+            "settle": 2500 if out and any("property int every:" in code for code in files.values()) else 450,
         }
         try:
             done = subprocess.run([sys.executable, str(SANDBOX)], input=json.dumps(request), capture_output=True, text=True, timeout=60)

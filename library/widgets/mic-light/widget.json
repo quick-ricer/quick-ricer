@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "mic-light",
+  "name": "Mic light",
+  "version": "0.1.0",
+  "description": "Lights up while the microphone is on. Click to mute it.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "MicLight.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Services.Pipewire"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "microphone",
+    "mute",
+    "sound"
+  ],
+  "palette": [
+    "#2A1518",
+    "#FBE4E2",
+    "#FF7D6E"
+  ]
+}

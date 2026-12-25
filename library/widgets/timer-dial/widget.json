@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "timer-dial",
+  "name": "Timer dial",
+  "version": "0.1.0",
+  "description": "Turn the ring to set up to an hour, and click the middle to start or pause.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "TimerDial.qml",
+  "kind": "panel",
+  "modules": [],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "timer",
+    "pomodoro",
+    "countdown"
+  ],
+  "palette": [
+    "#2B1F16",
+    "#F8EBDD",
+    "#FF9D45"
+  ]
+}

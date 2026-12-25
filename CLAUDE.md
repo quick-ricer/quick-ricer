@@ -44,6 +44,10 @@ After changing a widget, run `python library/tools/library.py render <id>` and `
 - Stand-ins live in `runtime/Quickshell`. Lists use `ObjectModel` from the `Bridge` module. Moving it into the `Quickshell` module makes a circular import.
 - Property names were checked against the Quickshell 0.3.2 source. Check new ones there too.
 - `PanelWindow` anchors become `edges` at load, in `web/src/qml.ts` and in `sandbox.py`. Change both.
+- Don't name a widget's property `left`, `right`, `top` or another anchor line: Qt marks them FINAL. Words such as `long` are reserved in the Qt that Quickshell uses, though the preview accepts them, so run `tools/quickshell-check.py` on every new widget.
+- Lists of networks or devices change by themselves all the time. Keep the rows while something is being typed in one.
+- Small circles need a whole number as radius, or Qt draws them as squares.
+- `library.py render` paints a widget in its `palette` and speeds up `every`, so a history is full in the picture.
 - The preview must not take keyboard focus until someone clicks in it.
 - Movement in the web app lives in `web/src/motion.tsx`. While a panel glides, the preview is stretched and only redrawn at the end, because redrawing QML at every step drops frames.
 - `web/src/Tabs.tsx` keeps the order of a tab being dragged to itself and saves it on drop. The strip's elements carry `data-tab`; faded copies carry `.ghost`.
@@ -56,7 +60,7 @@ After changing a widget, run `python library/tools/library.py render <id>` and `
 
 ## Not done
 
-- Workspace track has not been run with real workspaces, because Hyprland isn't installed here. The other 17 widgets and the README example ran in Quickshell 0.3.2 without warnings on 2026-12-23. Clicking and dragging them there is untested.
+- Workspace track has not been run with real workspaces, because Hyprland isn't installed here, and Buds pill hides itself without connected headphones. The other widgets and the README example ran in Quickshell 0.3.2 without warnings on 2026-12-25. Clicking and dragging them there is untested.
 - Workspaces, Wayland and popups have only partial stand-ins.
 
 ## House rules

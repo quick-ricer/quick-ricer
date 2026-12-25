@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "battery-runway",
+  "name": "Battery runway",
+  "version": "0.1.0",
+  "description": "When the battery will run out or be full, with one block for each hour until then.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "BatteryRunway.qml",
+  "kind": "panel",
+  "modules": [
+    "Quickshell",
+    "Quickshell.Services.UPower"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "battery",
+    "power",
+    "time"
+  ],
+  "palette": [
+    "#14241F",
+    "#E2F1EA",
+    "#5FD3A2"
+  ]
+}

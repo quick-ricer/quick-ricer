@@ -28,6 +28,29 @@ OURS = re.compile(r"Could not find color scheme|QSettings::value: Empty key|Fail
 
 # What to read from each widget, and what to set before the second picture.
 READ = {
+    "app-dock": "({ apps: w.entries.map(e => e.name) })",
+    "battery-runway": "({ percent: w.percent, remaining: w.remaining, visible: w.visible })",
+    "buds-pill": "({ device: w.device !== null })",
+    "device-shelf": "({ on: w.on, devices: w.devices.length })",
+    "dot-battery": "({ percent: w.percent, lit: w.lit })",
+    "dot-clock": "({ shown: w.shown })",
+    "dot-date": "({ day: w.day, weekday: w.weekday })",
+    "dot-graph": "({ samples: w.history.length, now: w.now })",
+    "dot-ticker": "({ words: w.words, columns: w.strip.length })",
+    "dot-toggles": "({ wifi: w.wifi !== null, network: w.network !== '', bluetooth: w.adapter?.enabled, volume: w.audio?.volume })",
+    "light-strips": "({ battery: w.battery?.percentage, volume: w.audio?.volume })",
+    "mic-light": "({ found: w.audio !== null, live: w.live })",
+    "mode-switch": "({ modes: w.modes.length, chosen: w.chosen })",
+    "moon-card": "({ name: w.name, lit: w.lit })",
+    "network-list": "({ networks: w.networks.length, on: w.on })",
+    "one-hand": "({ hour: w.hour })",
+    "signal-stairs": "({ steps: w.steps, on: w.on })",
+    "tape-clock": "({ hour: w.hour })",
+    "timer-dial": "({ remaining: w.remaining, running: w.running })",
+    "track-toast": "({ title: w.title, shown: w.shown })",
+    "twin-bars": "({ processor: w.processor, memory: w.memory })",
+    "world-clocks": "({ utc: w.utc })",
+    "year-dots": "({ today: w.today, length: w.length })",
     "battery-pill": "({ percent: w.percent, charging: w.charging, visible: w.visible })",
     "clock-card": "({ starts: w.starts })",
     "day-arc": "({ hour: w.hour, day: w.day })",
@@ -48,6 +71,7 @@ READ = {
     "workspace-track": "({ spaces: w.spaces.length })",
 }
 THEN = {
+    "timer-dial": "w.toggle()",
     "month-card": "w.away = 1",
     "pocket-pill": "w.pinned = true",
     "power-menu": "w.lock()",

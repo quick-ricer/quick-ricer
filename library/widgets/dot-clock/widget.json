@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "dot-clock",
+  "name": "Dot clock",
+  "version": "0.1.0",
+  "description": "The time on a board of dots, with a red colon that beats once a second.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "DotClock.qml",
+  "kind": "desktop",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "clock",
+    "time",
+    "dot-matrix"
+  ],
+  "palette": [
+    "#0B0B0C",
+    "#F4F4F2",
+    "#F2383C"
+  ]
+}

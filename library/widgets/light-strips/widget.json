@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "light-strips",
+  "name": "Light strips",
+  "version": "0.1.0",
+  "description": "Battery, sound and the minutes of the hour as strips of light around the time.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "LightStrips.qml",
+  "kind": "desktop",
+  "modules": [
+    "Quickshell",
+    "Quickshell.Services.Pipewire",
+    "Quickshell.Services.UPower"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "battery",
+    "sound",
+    "clock",
+    "lights"
+  ],
+  "palette": [
+    "#0B0B0C",
+    "#F4F4F2",
+    "#F2383C"
+  ]
+}

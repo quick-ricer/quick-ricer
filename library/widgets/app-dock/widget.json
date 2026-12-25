@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "app-dock",
+  "name": "App dock",
+  "version": "0.1.0",
+  "description": "A row of apps that swell under the pointer. Click one to open it.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "AppDock.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "apps",
+    "dock",
+    "launcher"
+  ],
+  "palette": [
+    "#1F2326",
+    "#EDF0F1",
+    "#FF9466"
+  ]
+}

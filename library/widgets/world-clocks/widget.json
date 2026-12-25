@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "world-clocks",
+  "name": "World clocks",
+  "version": "0.1.0",
+  "description": "The time in other places, with where each one is between midnight and midnight.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "WorldClocks.qml",
+  "kind": "desktop",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "clock",
+    "timezone",
+    "world"
+  ],
+  "palette": [
+    "#10232E",
+    "#DDEBF2",
+    "#F4B860"
+  ]
+}

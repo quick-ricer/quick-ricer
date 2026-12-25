@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "year-dots",
+  "name": "Year dots",
+  "version": "0.1.0",
+  "description": "A dot for every day of the year, a row for each month, with today marked.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "YearDots.qml",
+  "kind": "desktop",
+  "modules": [
+    "Quickshell"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "calendar",
+    "year",
+    "date"
+  ],
+  "palette": [
+    "#EDEFE6",
+    "#2B2F25",
+    "#DB4E2B"
+  ]
+}

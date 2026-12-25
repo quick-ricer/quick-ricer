@@ -10,6 +10,6 @@ QtObject {
     onWantWifiChanged: wifiEnabled = wantWifi
     onWifiEnabledChanged: Bridge.changed("wifi", wifiEnabled)
     Component.onCompleted: wifiEnabled = wantWifi
-    readonly property WifiDevice wifi: WifiDevice { connected: root.wifiEnabled }
+    readonly property WifiDevice wifi: WifiDevice { radio: root.wifiEnabled }
     readonly property ObjectModel devices: ObjectModel { values: (config.hasWifi ?? true) ? [root.wifi] : [] }
 }

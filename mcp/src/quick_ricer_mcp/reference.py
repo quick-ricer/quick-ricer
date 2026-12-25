@@ -9,7 +9,7 @@ from . import shared
 
 RUNTIME = shared("runtime", "runtime") / "Quickshell"
 HIDDEN = {"Bridge", "Machine", "WindowEdges", "WindowMargins"}
-INTERNAL = {"wide", "tall", "bar", "above", "below", "content", "player", "adapter", "headphones", "wifi", "current", "other", "sink", "source", "focusedName", "usingLua", "tracker", "component", "regions", "actions_"}
+INTERNAL = {"wide", "tall", "bar", "above", "below", "content", "player", "adapter", "headphones", "keyboard", "phone", "wifi", "current", "second", "third", "fourth", "radio", "joined", "shared", "sink", "source", "focusedName", "usingLua", "tracker", "component", "regions", "actions_"}
 # Names the preview changes, or that plain QML can't declare.
 NOTES = {
     "PanelWindow": "Set anchors like `anchors { top: true; left: true; right: true }`. Size with implicitHeight and implicitWidth.",
