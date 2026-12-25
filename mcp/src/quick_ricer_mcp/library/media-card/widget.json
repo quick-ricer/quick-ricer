@@ -1,0 +1,28 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "media-card",
+  "name": "Media card",
+  "version": "0.1.0",
+  "description": "Current track with a ring of progress around the artwork.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "MediaCard.qml",
+  "kind": "panel",
+  "modules": [
+    "Quickshell.Services.Mpris",
+    "Quickshell.Widgets"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "music",
+    "mpris"
+  ],
+  "palette": [
+    "#F3EEE6",
+    "#2B2623",
+    "#C8502E"
+  ]
+}
