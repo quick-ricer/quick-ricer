@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "battery-pill",
+  "name": "Battery pill",
+  "version": "0.1.0",
+  "description": "The pill is the battery: it fills with the charge and pulses when low.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "BatteryPill.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Services.UPower"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "battery",
+    "status"
+  ],
+  "palette": [
+    "#182420",
+    "#8FCB9B",
+    "#8FCB9B"
+  ]
+}

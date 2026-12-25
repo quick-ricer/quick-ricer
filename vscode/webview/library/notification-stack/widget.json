@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "notification-stack",
+  "name": "Notification stack",
+  "version": "0.1.0",
+  "description": "Notifications in a pile. Point at it to spread them out, click one to dismiss it.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "NotificationStack.qml",
+  "kind": "overlay",
+  "modules": [
+    "Quickshell.Services.Notifications"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "notifications"
+  ],
+  "palette": [
+    "#1B1D21",
+    "#EDEDEA",
+    "#F0B25E"
+  ]
+}

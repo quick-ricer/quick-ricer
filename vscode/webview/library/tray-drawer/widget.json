@@ -1,0 +1,27 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "tray-drawer",
+  "name": "Tray drawer",
+  "version": "0.1.0",
+  "description": "Tray icons tucked away until you open the drawer. Anything that wants attention stays out.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "TrayDrawer.qml",
+  "kind": "bar",
+  "modules": [
+    "Quickshell.Services.SystemTray",
+    "Quickshell.Widgets"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "tray"
+  ],
+  "palette": [
+    "#F5F1E8",
+    "#2C2A26",
+    "#C4552D"
+  ]
+}

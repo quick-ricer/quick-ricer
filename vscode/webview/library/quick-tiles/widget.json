@@ -1,0 +1,32 @@
+{
+  "$schema": "../../schema/widget.schema.json",
+  "id": "quick-tiles",
+  "name": "Quick tiles",
+  "version": "0.1.0",
+  "description": "Wi-Fi, Bluetooth, sound and power mode. A tile rounds off when it is on.",
+  "author": "shrey715",
+  "license": "MIT",
+  "entry": "QuickTiles.qml",
+  "kind": "panel",
+  "modules": [
+    "Quickshell.Bluetooth",
+    "Quickshell.Networking",
+    "Quickshell.Services.Pipewire",
+    "Quickshell.Services.UPower"
+  ],
+  "compositors": [
+    "any"
+  ],
+  "commands": [],
+  "tags": [
+    "wifi",
+    "bluetooth",
+    "settings",
+    "toggles"
+  ],
+  "palette": [
+    "#1A1F2B",
+    "#E3E8F4",
+    "#9DB6F5"
+  ]
+}

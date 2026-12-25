@@ -1,0 +1,11 @@
+**
+!package.json
+!README.md
+!LICENSE
+!licenses/**
+!CHANGELOG.md
+!media/icon.png
+!dist/**
+!webview/library/**
+!syntaxes/**
+!language-configuration.json
