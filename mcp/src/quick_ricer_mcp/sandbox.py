@@ -148,8 +148,9 @@ def run(request: dict) -> dict:
 
         app = QGuiApplication.instance() or QGuiApplication([])
         app.setFont(QFont("Inter"))
-        if QLocale().language() == QLocale.Language.C:
-            QLocale.setDefault(QLocale("en_GB"))  # the C locale has numbers for day names
+        # The system's own locale takes day names from LC_ALL, where C has numbers instead. One made by name doesn't.
+        known = QLocale().language() != QLocale.Language.C
+        QLocale.setDefault(QLocale(QLocale().name() if known else "en_GB"))
         app.styleHints().setCursorFlashTime(0)
 
         def on_message(_kind, _context, text: str) -> None:

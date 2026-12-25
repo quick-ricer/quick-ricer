@@ -3,6 +3,7 @@
 ## 0.2.0
 
 - The widget library now lives only in the [web app](https://quick-ricer.vercel.app). This extension is just the preview
+- More to test against: Wi-Fi networks to join, Bluetooth devices to connect, and a microphone with its own mute
 - The project moved to [one repository](https://github.com/shrey715/quick-ricer)
 
 ## 0.1.2

@@ -131,7 +131,7 @@ function Details({ widget }: { widget: Widget }) {
           </section>}
           <section>
             <dl>
-              <dt>Uses</dt><dd>{uses.join(', ')}</dd>
+              {uses.length > 0 && <><dt>Uses</dt><dd>{uses.join(', ')}</dd></>}
               <dt>Works on</dt><dd>{widget.compositors.map((c) => (c === 'any' ? 'Any compositor' : c[0].toUpperCase() + c.slice(1))).join(', ')}</dd>
               {widget.commands.length > 0 && <><dt>Runs</dt><dd className="mono">{widget.commands.map((c) => <div key={c}>{c}</div>)}</dd></>}
               <dt>Made by</dt><dd>{widget.author}</dd>

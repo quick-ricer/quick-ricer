@@ -47,7 +47,7 @@ After changing a widget, run `python library/tools/library.py render <id>` and `
 - Don't name a widget's property `left`, `right`, `top` or another anchor line: Qt marks them FINAL. Words such as `long` are reserved in the Qt that Quickshell uses, though the preview accepts them, so run `tools/quickshell-check.py` on every new widget.
 - Lists of networks or devices change by themselves all the time. Keep the rows while something is being typed in one.
 - Small circles need a whole number as radius, or Qt draws them as squares.
-- `library.py render` paints a widget in its `palette` and speeds up `every`, so a history is full in the picture.
+- `library.py render` paints a widget in its `palette` and speeds up `every`, so a history is full in the picture. Name the widget you changed: the pictures of launcher, pocket-pill, notification-stack and tray-drawer were taken open, and rendering them again closes them.
 - The preview must not take keyboard focus until someone clicks in it.
 - Movement in the web app lives in `web/src/motion.tsx`. While a panel glides, the preview is stretched and only redrawn at the end, because redrawing QML at every step drops frames.
 - `web/src/Tabs.tsx` keeps the order of a tab being dragged to itself and saves it on drop. The strip's elements carry `data-tab`; faded copies carry `.ghost`.
