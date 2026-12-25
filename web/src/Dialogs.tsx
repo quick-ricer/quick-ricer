@@ -110,7 +110,7 @@ const CREDITS: [string, string, string][] = [
 const About = () => (
   <Dialog title="About quick-ricer">
     <section className="scroll" style={{ gap: 0 }}>
-      <p style={{ paddingBottom: 10 }}>Free software under the GPL 3.0. <a href="https://github.com/quick-ricer/quick-ricer" target="_blank" rel="noreferrer">Source code</a></p>
+      <p style={{ paddingBottom: 10 }}>Free software under the GPL 3.0. <a href="https://github.com/shrey715/quick-ricer" target="_blank" rel="noreferrer">Source code</a></p>
       {CREDITS.map(([name, who, url]) => <div key={name} className="row" style={{ alignItems: 'start', padding: '5px 0', gridTemplateColumns: '112px minmax(0, 1fr)' }}><b style={{ fontWeight: 600 }}>{url ? <a href={url} target="_blank" rel="noreferrer">{name}</a> : name}</b><span>{who}</span></div>)}
     </section>
   </Dialog>

@@ -1,41 +1,47 @@
 # quick-ricer
 
-Preview and build Quickshell (QML) widgets and shells without installing them. This folder holds four separate git repos, all in the GitHub org `quick-ricer`. All four are public. The folder itself is not a repo.
+Preview and build Quickshell (QML) widgets and shells without installing them. One public repository, `shrey715/quick-ricer`.
 
-| Folder | GitHub | What it is |
-| --- | --- | --- |
-| `quick-ricer/` | `quick-ricer/quick-ricer` | The web app in `web/` (React, TypeScript, Vite, CodeMirror 6) |
-| `library/` | `quick-ricer/library` | 18 widgets, their manifests and the tool that checks them (Python, PySide6) |
-| `vscode/` | `quick-ricer/vscode` | The VS Code extension |
-| `mcp/` | `quick-ricer/mcp` | The MCP server for AI agents (Python, MCP SDK 2.x, PySide6) |
+| Folder | What it is |
+| --- | --- |
+| `web/` | The web app (React, TypeScript, Vite, CodeMirror 6). The widget library is its first page |
+| `vscode/` | The VS Code extension: only the preview, no library |
+| `library/` | The widgets, their manifests and the tool that checks them (Python, PySide6) |
+| `mcp/` | The MCP server for AI agents (Python, MCP SDK 2.x, PySide6) |
+| `runtime/` | The stand-ins for Quickshell's modules |
+| `wallpapers/`, `licenses/`, `logo/` | Shared files |
+| `tools/` | Checks that need a browser or a real Quickshell |
 
-## One source, several copies
+## One source
 
-Edit `quick-ricer/web` first, then copy. Nothing does this for you.
+There are no copies to keep in step.
 
-- `web/src/engine.ts`, `web/src/qml.ts`, `web/runtime`, `web/library`, `web/wallpapers` go to the extension: `cd vscode && npm run sync -- ../quick-ricer/web`
-- `web/runtime` goes to `mcp/src/quick_ricer_mcp/runtime` and `library/sandbox/runtime`
-- `web/library` goes to `mcp/src/quick_ricer_mcp/library` and `library/widgets`
-- `mcp/src/quick_ricer_mcp/sandbox.py` goes to `library/sandbox/sandbox.py`
+- `runtime/` is read by the web app, the extension, the MCP server and `library/tools/library.py`
+- `library/widgets/` is read by the web app and the MCP server
+- The extension builds from `web/src/engine.ts` and `web/src/qml.ts`
+- `library.py` loads widgets with `mcp/src/quick_ricer_mcp/sandbox.py`
+- An installed MCP server has `runtime` and `library` inside the package. `force-include` in `mcp/pyproject.toml` puts them there
 
-After changing a widget, run `python tools/library.py render <id>` and `python tools/library.py index` in `library/`.
+`web` and `vscode` are npm workspaces: run `npm install` in the top folder, never inside them.
+
+After changing a widget, run `python library/tools/library.py render <id>` and `python library/tools/library.py index`.
 
 ## Run and check
 
-- Web: `npm install`, `npm run dev`, `npm run build` in `quick-ricer/web`
-- Web, in a browser: `npx vite preview --port 5198` there, then `python tools/web-checks.py http://localhost:5198/` here (needs Playwright). 70 checks, all passing on 2026-12-23. One 404 in the console is expected
-- Publish the web app: `vercel deploy --prod` in `quick-ricer/web`. It goes to quick-ricer.vercel.app and is not connected to GitHub
+- Web: `npm run dev`, `npm run build`
+- Web, in a browser: `npm run preview -- --port 5198`, then `python tools/web-checks.py http://localhost:5198/` (needs Playwright). 70 checks, all passing on 2026-12-25. One 404 in the console is expected
+- Publish the web app: `vercel deploy --prod` in the top folder. It goes to quick-ricer.vercel.app and is not connected to GitHub. `.vercelignore` lists what is uploaded
 - Typing speed: `python tools/typing-benchmark.py now`, with the same server running
-- Library: `python tools/library.py check`
-- Widgets in real Quickshell: `python3 tools/quickshell-check.py` here (needs quickshell and kwin_wayland). It runs in an invisible KWin on its own session bus and saves pictures
+- Library: `python library/tools/library.py check`
+- Widgets in real Quickshell: `python3 tools/quickshell-check.py` (needs quickshell and kwin_wayland). It runs in an invisible KWin on its own session bus and saves pictures
 - MCP: `uv run pytest` in `mcp/`
-- Extension: `npm install && npm run package` in `vscode/`
+- Extension: `npm run extension`
 - Publish the extension: upload the `.vsix` at marketplace.visualstudio.com/manage, publisher `shrey715`. Push first, because the listing's pictures load from GitHub
 
 ## Things that are easy to break
 
 - Qt keeps old copies of a file that changes at the same address. `Engine.render` renames the project folder on every load for that reason. Don't go back to writing files in place.
-- Stand-ins live in `web/runtime/Quickshell`. Lists use `ObjectModel` from the `Bridge` module. Moving it into the `Quickshell` module makes a circular import.
+- Stand-ins live in `runtime/Quickshell`. Lists use `ObjectModel` from the `Bridge` module. Moving it into the `Quickshell` module makes a circular import.
 - Property names were checked against the Quickshell 0.3.2 source. Check new ones there too.
 - `PanelWindow` anchors become `edges` at load, in `web/src/qml.ts` and in `sandbox.py`. Change both.
 - The preview must not take keyboard focus until someone clicks in it.

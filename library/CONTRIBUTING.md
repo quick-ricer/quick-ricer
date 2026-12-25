@@ -1,5 +1,7 @@
 # Add a widget
 
+In this folder:
+
 1. Create `widgets/<id>/` with your QML and a `widget.json`. Copy an existing one to start.
 2. Run the checks:
 
@@ -20,6 +22,6 @@
 - `widget.json` lists every Quickshell module it imports and every command it can run.
 - The license allows sharing. If the widget came from someone else's config, set `source` and keep their license and name.
 
-If a widget needs a Quickshell module that isn't in `sandbox/runtime/` yet, add a small stand-in with the properties you use. Check the names against the Quickshell docs, because the stand-ins are only as accurate as we make them. `HyprlandWorkspace.id` can't be faked in plain QML, so use `name`.
+If a widget needs a Quickshell module that isn't in [runtime](../runtime) yet, add a small stand-in with the properties you use. Check the names against the Quickshell docs, because the stand-ins are only as accurate as we make them. `HyprlandWorkspace.id` can't be faked in plain QML, so use `name`.
 
 The command check reads the code without running it, so it can miss a command that is hidden on purpose. Read the QML before merging.

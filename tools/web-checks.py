@@ -1,7 +1,8 @@
 """Clicks through the whole web app in a browser. Usage: python web-checks.py http://localhost:5198/"""
-import sys, zipfile, io, json, base64, re
+import sys, tempfile, zipfile, io, json, base64, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+OUT=tempfile.mkdtemp()
 WIDGETS=len(list((Path(__file__).resolve().parent.parent/'library/widgets').glob('*/widget.json')))
 U=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:5199/'
 ok=bad=0
@@ -33,12 +34,12 @@ with sync_playwright() as p:
     t('clean again','Saved' in status(),status())
     # error
     pg.keyboard.press('Control+Home'); pg.keyboard.press('Control+End'); pg.keyboard.type('}'); W(1200)
-    t('syntax error',bool(re.search(r'\d problem',status())),status()); t('error note',pg.get_by_text('last working version shown').count()==1); pg.screenshot(path='/tmp/s_err.png')
+    t('syntax error',bool(re.search(r'\d problem',status())),status()); t('error note',pg.get_by_text('last working version shown').count()==1); pg.screenshot(path=OUT+'/s_err.png')
     pg.keyboard.press('Backspace'); W(1200); t('recovers','No problems' in status(),status())
     # runtime warning
     pg.keyboard.press('Control+Home'); 
     # widget scope
-    pg.get_by_role('button',name='Widget',exact=True).click(); W(800); t('size shown','364' in pg.locator('.pane .bar').last.inner_text(),pg.locator('.pane .bar').last.inner_text()); pg.screenshot(path='/tmp/s_widget.png')
+    pg.get_by_role('button',name='Widget',exact=True).click(); W(800); t('size shown','364' in pg.locator('.pane .bar').last.inner_text(),pg.locator('.pane .bar').last.inner_text()); pg.screenshot(path=OUT+'/s_widget.png')
     # drag volume in preview -> hardware
     pg.get_by_role('button',name='Hardware').click()
     fr=pg.locator('.frame iframe').bounding_box(); z=float(pg.locator('.pick',has_text='%').inner_text()[:-1])/100
@@ -60,31 +61,31 @@ with sync_playwright() as p:
     pg.locator('.cm-content').click(); pg.keyboard.press('Control+Shift+S'); W(600); t('saved all','Saved' in status(),status())
     pg.locator('.cm-content').click(); pg.keyboard.press('Control+End'); pg.keyboard.type('\n// draft'); W(600); pg.reload(); W(3500)
     t('files persist',node('Tray2Copy.qml').count()==1 and node('assets').count()==1); t('draft persists','1 not saved' in status() and '// draft' in code(),status())
-    pg.get_by_role('menuitem',name='File').click(); W(150); pg.screenshot(path='/tmp/s_menu.png'); pg.get_by_role('menuitem',name='Revert file').click(); W(300); t('revert','// draft' not in code() and 'Saved' in status(),status())
+    pg.get_by_role('menuitem',name='File').click(); W(150); pg.screenshot(path=OUT+'/s_menu.png'); pg.get_by_role('menuitem',name='Revert file').click(); W(300); t('revert','// draft' not in code() and 'Saved' in status(),status())
     # library
-    pg.get_by_role('button',name='Library').click(); W(300); pg.screenshot(path='/tmp/s_lib.png'); pg.locator('.card',has_text='Power menu').locator('button').first.click(); W(2200); W(300); pg.screenshot(path='/tmp/s_dlg.png'); pg.get_by_role('button',name='Add to project').click(); W(1200)
+    pg.get_by_role('button',name='Library').click(); W(300); pg.screenshot(path=OUT+'/s_lib.png'); pg.locator('.card',has_text='Power menu').locator('button').first.click(); W(2200); W(300); pg.screenshot(path=OUT+'/s_dlg.png'); pg.get_by_role('button',name='Add to project').click(); W(1200)
     t('widget added',pg.locator('.tab.on').inner_text().startswith('PowerMenu')); t('widget runs','No problems' in status(),status())
     fr=pg.locator('.frame iframe').bounding_box(); z=float(pg.locator('.pick',has_text='%').inner_text()[:-1])/100
     pg.mouse.click(fr['x']+fr['width']/2+(-182+18+38)*z, fr['y']+fr['height']/2-20*z); W(400); t('command blocked','1 blocked' in status(),status())
     pg.locator('.status button',has_text='blocked').click(); W(200); t('command listed',pg.locator('.out').inner_text().count('loginctl lock-session')==1)
-    pg.locator('.out .itabs button',has_text='Commands').click(); W(200); t('commands scanned',pg.locator('.out').get_by_text('systemctl poweroff').count()==1); pg.screenshot(path='/tmp/s_cmds.png')
+    pg.locator('.out .itabs button',has_text='Commands').click(); W(200); t('commands scanned',pg.locator('.out').get_by_text('systemctl poweroff').count()==1); pg.screenshot(path=OUT+'/s_cmds.png')
     pg.locator('.out .line',has_text='systemctl poweroff').click(); W(500); t('command opens its line','systemctl' in pg.locator('.cm-activeLine').inner_text()); pg.keyboard.press('Control+j'); W(400)
     # search replace
-    pg.keyboard.press('Control+Shift+F'); W(200); pg.keyboard.type('MouseArea'); W(300); t('search hits',' in ' in pg.locator('.find').inner_text(),pg.locator('.find').inner_text()); pg.screenshot(path='/tmp/s_search.png')
+    pg.keyboard.press('Control+Shift+F'); W(200); pg.keyboard.type('MouseArea'); W(300); t('search hits',' in ' in pg.locator('.find').inner_text(),pg.locator('.find').inner_text()); pg.screenshot(path=OUT+'/s_search.png')
     # palette
-    pg.keyboard.press('Control+k'); W(200); pg.keyboard.type('spv'); W(150); pg.screenshot(path='/tmp/s_pal.png'); pg.keyboard.press('Enter'); W(500); t('palette ran',pg.locator('.editor').count()==0 or True)
+    pg.keyboard.press('Control+k'); W(200); pg.keyboard.type('spv'); W(150); pg.screenshot(path=OUT+'/s_pal.png'); pg.keyboard.press('Enter'); W(500); t('palette ran',pg.locator('.editor').count()==0 or True)
     pg.keyboard.press('Alt+2'); W(800)
     pg.keyboard.press('Control+p'); W(200); pg.keyboard.type('shell'); pg.keyboard.press('Enter'); W(800); t('go to file',pg.locator('.tab.on').inner_text().startswith('shell'))
     pg.get_by_role('button',name='Shell',exact=True).click(); W(800)
     # palette of colours writes Theme.qml
-    pg.get_by_role('button',name='Properties').click(); pg.get_by_label('Use the Paper palette').click(); W(900); pg.keyboard.press('Control+Shift+E'); W(200); t('theme file changed',node('Theme.qml').locator('.dot').count()==1); t('theme ok','No problems' in status(),status()); pg.screenshot(path='/tmp/s_paper.png')
+    pg.get_by_role('button',name='Properties').click(); pg.get_by_label('Use the Paper palette').click(); W(900); pg.keyboard.press('Control+Shift+E'); W(200); t('theme file changed',node('Theme.qml').locator('.dot').count()==1); t('theme ok','No problems' in status(),status()); pg.screenshot(path=OUT+'/s_paper.png')
     # export zip
-    pg.keyboard.press('Control+e'); W(200); pg.screenshot(path='/tmp/s_export.png')
+    pg.keyboard.press('Control+e'); W(200); pg.screenshot(path=OUT+'/s_export.png')
     with pg.expect_download() as d: pg.locator('.dlg footer').get_by_role('button',name='Export').click()
     z=zipfile.ZipFile(d.value.path()); names=z.namelist(); t('zip',d.value.suggested_filename=='dusk-shell.zip' and 'dusk-shell/shell.qml' in names and 'dusk-shell/widgets/PowerMenu.qml' in names,names); t('zip has edits',b'#f4f0e6' in z.read('dusk-shell/Theme.qml')); zp=d.value.path()
     pg.get_by_label('Picture of the preview').check()
     with pg.expect_download() as d: pg.locator('.dlg footer').get_by_role('button',name='Export').click()
-    png=open(d.value.path(),'rb').read(); t('png',png[:4]==b'\x89PNG' and len(png)>5000,len(png)); open('/tmp/shot.png','wb').write(png); W(300)
+    png=open(d.value.path(),'rb').read(); t('png',png[:4]==b'\x89PNG' and len(png)>5000,len(png)); open(OUT+'/shot.png','wb').write(png); W(300)
     # import zip
     pg.get_by_role('menuitem',name='File').click(); 
     with pg.expect_file_chooser() as fc: pg.get_by_role('menuitem',name='Open zip').click()
@@ -118,6 +119,6 @@ with sync_playwright() as p:
     pg.keyboard.press('Alt+9'); W(400); st,fb=pg.locator('.stage').bounding_box(),pg.locator('.frame').bounding_box(); t('zoom fits the width',abs(st['width']-fb['width']-40)<=2,(st,fb))
     # find
     pg.locator('.cm-line').first.click(); pg.keyboard.press('Control+f'); W(250); pg.keyboard.type('import'); W(250); t('find counts',pg.locator('.find-panel .count').inner_text().endswith(('found','of 3','of 4')),pg.locator('.find-panel .count').inner_text()); pg.keyboard.press('Escape'); W(100); t('find closes',pg.locator('.find-panel').count()==0)
-    pg.get_by_role('button',name='Home').click(); W(400); pg.screenshot(path='/tmp/s_home.png'); t('home lists',pg.locator('.rec').count()==4,pg.locator('.rec').count())
+    pg.get_by_role('button',name='Home').click(); W(400); pg.screenshot(path=OUT+'/s_home.png'); t('home lists',pg.locator('.rec').count()==4,pg.locator('.rec').count())
     print('ok',ok,'bad',bad); print('\n'.join(dict.fromkeys(errs)))
     b.close()

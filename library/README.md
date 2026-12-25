@@ -1,6 +1,6 @@
 # quick-ricer library
 
-Quickshell widgets you can preview in [quick-ricer](https://github.com/quick-ricer/quick-ricer) or copy straight into your own config.
+Quickshell widgets you can preview in [quick-ricer](https://quick-ricer.vercel.app) or copy straight into your own config.
 
 | | Widget | Kind | Needs |
 | --- | --- | --- | --- |
@@ -47,12 +47,11 @@ Every widget takes `ground`, `ink` and `accent` colors.
 
 - `widgets/<id>/`: the QML, a `widget.json` and a `preview.png`
 - `schema/`: the format of `widget.json`
-- `sandbox/`: loads a widget in Qt with stand-ins for Quickshell's modules, so no desktop is needed. The same files are used by the web app, the VS Code extension and the MCP server
-- `tools/library.py`: checks and renders widgets, and builds `index.json`
+- `tools/library.py`: checks and renders widgets, and builds `index.json`. It loads them in Qt with the stand-ins in [runtime](../runtime), so no desktop is needed
 
 ## Status
 
-The widgets are written against the Quickshell 0.3.2 API and tested with the stand-ins in `sandbox/`. All but Workspace track, which needs Hyprland, have also been loaded and drawn in Quickshell 0.3.2 itself.
+The widgets are written against the Quickshell 0.3.2 API and tested with the stand-ins. All but Workspace track, which needs Hyprland, have also been loaded and drawn in Quickshell 0.3.2 itself.
 
 To add a widget, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

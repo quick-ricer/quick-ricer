@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- The widget library now lives only in the [web app](https://quick-ricer.vercel.app). This extension is just the preview
+- The project moved to [one repository](https://github.com/shrey715/quick-ricer)
+
 ## 0.1.2
 
 - Opening a file no longer hides the preview: its side of the window is locked, as it is for Markdown previews

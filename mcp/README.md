@@ -8,12 +8,12 @@ It draws with Qt directly, so it needs no browser, no Quickshell and no running 
 
 ## Set it up
 
-You need [uv](https://docs.astral.sh/uv/) and access to this repo.
+You need [uv](https://docs.astral.sh/uv/).
 
 Claude Code:
 
 ```sh
-claude mcp add quick-ricer -- uvx --from git+ssh://git@github.com/quick-ricer/mcp quick-ricer-mcp
+claude mcp add quick-ricer -- uvx --from "git+https://github.com/shrey715/quick-ricer#subdirectory=mcp" quick-ricer-mcp
 ```
 
 Any other client, in its MCP settings:
@@ -23,7 +23,7 @@ Any other client, in its MCP settings:
   "mcpServers": {
     "quick-ricer": {
       "command": "uvx",
-      "args": ["--from", "git+ssh://git@github.com/quick-ricer/mcp", "quick-ricer-mcp"]
+      "args": ["--from", "git+https://github.com/shrey715/quick-ricer#subdirectory=mcp", "quick-ricer-mcp"]
     }
   }
 }
@@ -41,7 +41,7 @@ To let the agent change your real config, add `--config ~/.config/quickshell` at
 | `preview` | Runs QML and returns pictures, errors, visible text and blocked commands. Can click, hover, hold, drag, scroll, type and change hardware |
 | `check` | Loads it with normal hardware, a low battery and long titles, and nothing connected, and lists every problem |
 | `module_reference` | The exact properties, signals and functions of each Quickshell module that can be previewed |
-| `search_library`, `get_widget` | 18 finished widgets to use or learn from |
+| `search_library`, `get_widget` | Finished widgets to use or learn from |
 | `list_config`, `read_config`, `write_config` | Your own config. Only with `--config` |
 
 There is also a `design_widget` prompt that takes an idea.
@@ -64,7 +64,7 @@ uv sync
 uv run pytest
 ```
 
-`runtime/` and `library/` are copied from the [web app](https://github.com/quick-ricer/quick-ricer). Change them there.
+The stand-ins and widgets come from [runtime](../runtime) and [library](../library), and are packed in when the server is installed.
 
 ## Credits
 

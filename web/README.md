@@ -3,7 +3,7 @@
 A code editor and live preview for Quickshell configs. The preview runs real QML in the browser, using Qt compiled to WebAssembly and stand-ins for Quickshell's modules.
 
 ```sh
-npm install
+npm install      # once, in the folder above
 npm run dev      # http://localhost:5173
 npm run build    # static files in dist/, for any web host
 ```
@@ -18,11 +18,11 @@ There is no server. Projects and wallpapers are kept in the browser, or in a fol
 - `src/Library.tsx`: the widget library and the live widget page
 - `src/store.ts`: projects, files, wallpapers and settings
 - `src/actions.ts`: every command, shared by the menus, shortcuts and command palette
-- `runtime/`: the stand-ins for Quickshell's modules, and `Host.qml`, which shows a shell or a single widget
-- `library/`: 18 widgets, MIT licensed
+- `../runtime/`: the stand-ins for Quickshell's modules, and `Host.qml`, which shows a shell or a single widget
+- `../library/widgets/`: the widgets, MIT licensed
 - `samples/`: the configs under Open a sample
 
-`src/engine.ts`, `src/qml.ts`, `runtime/`, `library/` and `wallpapers/` are shared with the VS Code extension. `runtime/` and `library/` are shared with the MCP server.
+The VS Code extension builds from the same `src/engine.ts`, `src/qml.ts`, `../runtime/` and `../wallpapers/`. The MCP server uses the same `../runtime/` and `../library/widgets/`.
 
 ## Why it stays fast
 
@@ -55,4 +55,4 @@ Made by [shrey715](https://github.com/shrey715), with Claude.
 
 ## License
 
-GPL-3.0-only, because the app includes qmlbox. The widgets in `library/` are MIT.
+GPL-3.0-only, because the app includes qmlbox. The widgets and the stand-ins are MIT.

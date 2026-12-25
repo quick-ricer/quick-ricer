@@ -9,7 +9,7 @@ See your [Quickshell](https://quickshell.org) widgets and shells while you write
 1. Open a `.qml` file.
 2. Press `Ctrl+Shift+V` (`Cmd+Shift+V` on a Mac), or the preview button at the top right of the editor.
 
-No config yet? Run **quick-ricer: Open widget library** from the Command Palette and click a widget.
+No config yet? Copy a widget from [quick-ricer.vercel.app](https://quick-ricer.vercel.app).
 
 ## What it does
 
@@ -20,12 +20,6 @@ No config yet? Run **quick-ricer: Open widget library** from the Command Palette
 - **Zoom, screen sizes and wallpapers**, including a picture of your own.
 
 ![A whole shell with its bar, panels and clocks](media/shell.png)
-
-## Widget library
-
-18 widgets to use or take apart: clocks, music, volume, notifications, a launcher, a power menu and more. They are MIT licensed.
-
-![The widget library](media/library.png)
 
 ## Settings
 
@@ -41,7 +35,7 @@ No config yet? Run **quick-ricer: Open widget library** from the Command Palette
 - The preview uses Qt 6.8.
 - This is not an official Quickshell project.
 
-Something broken or missing? [Open an issue](https://github.com/quick-ricer/vscode/issues). To build it yourself, see [CONTRIBUTING.md](https://github.com/quick-ricer/vscode/blob/main/CONTRIBUTING.md). There is also a [web version](https://quick-ricer.vercel.app).
+Something broken or missing? [Open an issue](https://github.com/shrey715/quick-ricer/issues). To build it yourself, see [CONTRIBUTING.md](https://github.com/shrey715/quick-ricer/blob/main/vscode/CONTRIBUTING.md). There is also a [web version](https://quick-ricer.vercel.app), with a widget library.
 
 ## Credits
 
@@ -55,4 +49,4 @@ Made by [shrey715](https://github.com/shrey715), with Claude.
 
 ## License
 
-GPL-3.0-only, because the extension includes qmlbox. The widgets in the library are MIT.
+GPL-3.0-only, because the extension includes qmlbox. The stand-ins are MIT.
